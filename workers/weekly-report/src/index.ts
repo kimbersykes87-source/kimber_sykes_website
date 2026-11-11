@@ -77,6 +77,53 @@ async function countUniqueBeaconVisitors(env: Env, since: string, until?: string
   return Number(row?.c ?? 0);
 }
 
+/**
+ * Where visits came from. Counts the FIRST page of each visit (first view by a visitor
+ * on a day), so a visit that then clicks through four pages still counts as one arrival.
+ */
+async function sourcesWithWoW(env: Env, weekAgo: string, twoWeeksAgo: string): Promise<CountRow[]> {
+  const firstViews = (since: string, until?: string) => {
+    const range = until ? "ts >= ? AND ts < ?" : "ts >= ?";
+    return `SELECT source FROM beacon_views WHERE source IS NOT NULL AND source <> 'Internal' AND id IN
+      (SELECT MIN(id) FROM beacon_views WHERE ${range} GROUP BY substr(ts,1,10), visitor_id)`;
+  };
+  const thisRows = await env.DB.prepare(
+    `SELECT source, COUNT(*) as c FROM (${firstViews(weekAgo)}) GROUP BY source`,
+  )
+    .bind(weekAgo)
+    .all<{ source: string; c: number }>();
+  const prevRows = await env.DB.prepare(
+    `SELECT source, COUNT(*) as c FROM (${firstViews(twoWeeksAgo, weekAgo)}) GROUP BY source`,
+  )
+    .bind(twoWeeksAgo, weekAgo)
+    .all<{ source: string; c: number }>();
+
+  const prevMap = new Map((prevRows.results ?? []).map((r) => [r.source, Number(r.c)]));
+  const names = new Set<string>();
+  for (const r of thisRows.results ?? []) names.add(r.source);
+  for (const r of prevRows.results ?? []) names.add(r.source);
+  return [...names]
+    .map((source) => ({
+      label: source,
+      thisWeek: Number((thisRows.results ?? []).find((r) => r.source === source)?.c ?? 0),
+      prevWeek: prevMap.get(source) ?? 0,
+    }))
+    .sort((a, b) => b.thisWeek - a.thisWeek);
+}
+
+/** The actual sites and tags behind those arrivals. */
+async function topReferrers(env: Env, since: string): Promise<PathRow[]> {
+  const rows = await env.DB.prepare(
+    `SELECT COALESCE(NULLIF(tag,''), NULLIF(ref_host,''), 'none') as path, COUNT(*) as c
+     FROM beacon_views
+     WHERE ts >= ? AND source IS NOT NULL AND source NOT IN ('Internal','Direct (typed, bookmark or app link)')
+     GROUP BY path ORDER BY c DESC LIMIT 8`,
+  )
+    .bind(since)
+    .all<{ path: string; c: number }>();
+  return (rows.results ?? []).map((r) => ({ path: r.path, c: Number(r.c) }));
+}
+
 /** Median and average active (engaged) seconds per verified page view. */
 async function activeTime(env: Env, since: string, until?: string): Promise<{ median: number; avg: number }> {
   const where = until
@@ -261,23 +308,27 @@ function buildPlainText(opts: {
   geo: GeoRow[];
   filtered: CountRow[];
   networks: PathRow[];
-  timing: CountRow[];
+  sources: CountRow[];
+  referrers: PathRow[];
 }): string {
   const lines: string[] = [
     `kimbersykes.com: Weekly Traffic Report ${opts.windowEnd.slice(0, 10)}`,
     `Window (UTC): ${opts.windowStart} → ${opts.windowEnd}`,
     "",
-    "AI vs human:",
+    "People:",
     ...opts.summary.map((r) => {
       const ch = pctChange(r.thisWeek, r.prevWeek);
       return `  ${r.label}: ${r.thisWeek} (was ${r.prevWeek}, ${ch.label})`;
     }),
     "",
-    "AI crawlers (ranked):",
-    ...opts.bots.map((b, i) => {
-      const ch = pctChange(b.thisWeek, b.prevWeek);
-      return `  ${i + 1}. ${b.bot}: ${b.thisWeek} (was ${b.prevWeek}, ${ch.label})`;
+    "How they found the site (first page of each visit):",
+    ...opts.sources.map((r) => {
+      const ch = pctChange(r.thisWeek, r.prevWeek);
+      return `  ${r.label}: ${r.thisWeek} (was ${r.prevWeek}, ${ch.label})`;
     }),
+    "",
+    "Referrers and tagged links:",
+    ...opts.referrers.map((r, i) => `  ${i + 1}. ${r.path}: ${r.c}`),
     "",
     "Human locations:",
     ...opts.geo.map((g, i) => {
@@ -286,8 +337,11 @@ function buildPlainText(opts: {
       return `  ${i + 1}. ${countryLabel(g.country)} (${place}): ${g.thisWeek} (${ch.label})`;
     }),
     "",
-    "Active time (tab visible and in use):",
-    ...opts.timing.map((r) => `  ${r.label}: ${r.thisWeek} (was ${r.prevWeek})`),
+    "AI crawlers (ranked):",
+    ...opts.bots.map((b, i) => {
+      const ch = pctChange(b.thisWeek, b.prevWeek);
+      return `  ${i + 1}. ${b.bot}: ${b.thisWeek} (was ${b.prevWeek}, ${ch.label})`;
+    }),
     "",
     "Filtered out (not counted as human):",
     ...opts.filtered.map((r) => {
@@ -323,22 +377,30 @@ async function buildReport(env: Env): Promise<{ html: string; text: string }> {
     ? await countUniqueBeaconVisitors(env, sincePrev, untilPrev)
     : await countUniqueVisitors(env, sincePrev, untilPrev);
 
+  const timeThis = await activeTime(env, since);
+  const timePrev = await activeTime(env, sincePrev, untilPrev);
+
   const summary: CountRow[] = [
-    { label: "AI crawler requests", thisWeek: aiThis, prevWeek: aiPrev },
-    { label: "Verified human page views (JavaScript)", thisWeek: beaconThis, prevWeek: beaconPrev },
     { label: "Unique human visitors (daily)", thisWeek: uniqueThis, prevWeek: uniquePrev },
-    { label: "Edge-filtered page views (upper bound)", thisWeek: humanThis, prevWeek: humanPrev },
+    { label: "Human page views", thisWeek: beaconThis, prevWeek: beaconPrev },
+    { label: "Median active time per page (seconds)", thisWeek: timeThis.median, prevWeek: timePrev.median },
+    { label: "Average active time per page (seconds)", thisWeek: timeThis.avg, prevWeek: timePrev.avg },
+  ];
+
+  const aiSummary: CountRow[] = [
+    { label: "AI crawler requests", thisWeek: aiThis, prevWeek: aiPrev },
+  ];
+
+  const methodSummary: CountRow[] = [
+    { label: "Verified views (JavaScript beacon)", thisWeek: beaconThis, prevWeek: beaconPrev },
+    { label: "Edge-filtered views (looser upper bound)", thisWeek: humanThis, prevWeek: humanPrev },
   ];
 
   const filtered = await filteredWithWoW(env, since, sincePrev);
   const networks = await topFilteredNetworks(env, since);
-  const timeThis = await activeTime(env, since);
-  const timePrev = await activeTime(env, sincePrev, untilPrev);
 
-  const timing: CountRow[] = [
-    { label: "Median active time per page (seconds)", thisWeek: timeThis.median, prevWeek: timePrev.median },
-    { label: "Average active time per page (seconds)", thisWeek: timeThis.avg, prevWeek: timePrev.avg },
-  ];
+  const sources = await sourcesWithWoW(env, since, sincePrev);
+  const referrers = await topReferrers(env, since);
 
 
   const bots = await botsWithWoW(env, since, now.toISOString(), sincePrev);
@@ -357,7 +419,10 @@ async function buildReport(env: Env): Promise<{ html: string; text: string }> {
     aiPaths,
     filtered,
     networks,
-    timing,
+    sources,
+    referrers,
+    aiSummary,
+    methodSummary,
     verified,
     countryLabel,
   };

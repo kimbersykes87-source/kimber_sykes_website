@@ -62,6 +62,58 @@ const DATACENTER_ASNS = new Set<number>([
 const DATACENTER_ORG_RE =
   /(amazon|aws|google\s?(cloud|llc)|microsoft|azure|ovh|hetzner|digitalocean|linode|vultr|choopa|alibaba|tencent|huawei\s?cloud|oracle|scaleway|leaseweb|contabo|ionos|hostinger|godaddy|namecheap|bluehost|dreamhost|rackspace|equinix|digital\s?realty|colo|data\s?cent|datacent|hosting|host|vps|server[s]?|cloud|cdn|m247|zenlayer|psychz|quadranet|servermania|worldstream|serverius)/i;
 
+/**
+ * Where a visit came from. Checked in order: a tagged link wins (utm_source / ref / src),
+ * then no referrer at all (typed, bookmark, or a link from a desktop email or chat app),
+ * then the referring site.
+ */
+const AI_REFERRERS =
+  /(^|\.)(chatgpt\.com|chat\.openai\.com|openai\.com|perplexity\.ai|claude\.ai|anthropic\.com|gemini\.google\.com|bard\.google\.com|copilot\.microsoft\.com|you\.com|poe\.com|meta\.ai|grok\.com|x\.ai|phind\.com|mistral\.ai)$/i;
+
+const SEARCH_REFERRERS =
+  /(^|\.)(google\.[a-z.]+|bing\.com|duckduckgo\.com|search\.yahoo\.[a-z.]+|ecosia\.org|search\.brave\.com|baidu\.com|yandex\.[a-z.]+|startpage\.com|qwant\.com|naver\.com)$/i;
+
+const SOCIAL_REFERRERS =
+  /(^|\.)(linkedin\.com|lnkd\.in|instagram\.com|facebook\.com|fb\.me|t\.co|twitter\.com|x\.com|reddit\.com|youtube\.com|tiktok\.com|pinterest\.[a-z.]+|threads\.net|telegram\.org|t\.me|whatsapp\.com|vimeo\.com|medium\.com|substack\.com)$/i;
+
+const MAIL_REFERRERS =
+  /(^|\.)(mail\.google\.com|outlook\.(live|office|office365)\.com|outlook\.com|mail\.yahoo\.com|mail\.proton(mail)?\.me|proton\.me|superhuman\.com|hey\.com|zoho\.com)$/i;
+
+function classifySource(referrer: string, search: string, host: string): {
+  source: string;
+  refHost: string;
+  tag: string;
+} {
+  let tag = "";
+  try {
+    const params = new URLSearchParams(search || "");
+    tag = (params.get("utm_source") || params.get("ref") || params.get("src") || "").slice(0, 40);
+  } catch {
+    tag = "";
+  }
+
+  let refHost = "";
+  if (referrer) {
+    try {
+      refHost = new URL(referrer).hostname.replace(/^www\./, "").toLowerCase();
+    } catch {
+      refHost = "";
+    }
+  }
+
+  if (tag) return { source: `Tagged link: ${tag}`, refHost, tag };
+  if (!refHost) return { source: "Direct (typed, bookmark or app link)", refHost, tag };
+  if (refHost === host || refHost === `www.${host}` || host.endsWith(refHost)) {
+    return { source: "Internal", refHost, tag };
+  }
+  // Order matters: mail.google.com also ends in google.com, and gemini.google.com is AI.
+  if (AI_REFERRERS.test(refHost)) return { source: "AI assistant", refHost, tag };
+  if (MAIL_REFERRERS.test(refHost)) return { source: "Webmail link", refHost, tag };
+  if (SEARCH_REFERRERS.test(refHost)) return { source: "Search engine", refHost, tag };
+  if (SOCIAL_REFERRERS.test(refHost)) return { source: "Social / messaging", refHost, tag };
+  return { source: "Other website", refHost, tag };
+}
+
 function isDatacenterNetwork(cf: CfGeo | undefined): boolean {
   if (!cf) return false;
   if (typeof cf.asn === "number" && DATACENTER_ASNS.has(cf.asn)) return true;
@@ -162,7 +214,7 @@ function post(o){try{var b=JSON.stringify(o);if(navigator.sendBeacon){navigator.
 function engaged(){return document.visibilityState==="visible"&&document.hasFocus()&&Date.now()-idle<IDLE}
 function tick(){var n=Date.now();if(cur&&active){cur.ms+=n-last;if(cur.ms>CAP)cur.ms=CAP}last=n;active=engaged()}
 function flush(final){if(!cur)return;tick();var ms=Math.round(cur.ms);if(ms>=1000&&ms!==cur.sent){cur.sent=ms;post({v:cur.id,t:ms})}if(final)cur=null}
-function start(path){if(cur&&cur.path===path&&Date.now()-cur.at<2e3)return;flush(true);var id=Date.now().toString(36)+Math.random().toString(36).slice(2,10);cur={id:id,path:path,ms:0,at:Date.now()};idle=last=Date.now();active=engaged();post({p:path,v:id})}
+function start(path){if(cur&&cur.path===path&&Date.now()-cur.at<2e3)return;var first=!cur;flush(true);var id=Date.now().toString(36)+Math.random().toString(36).slice(2,10);cur={id:id,path:path,ms:0,at:Date.now()};idle=last=Date.now();active=engaged();var m={p:path,v:id};if(first){m.r=document.referrer||"";m.q=location.search||""}post(m)}
 function later(){setTimeout(function(){if(document.visibilityState==="visible")start(location.pathname)},600)}
 function wake(){idle=Date.now();tick()}
 ["mousemove","keydown","scroll","click","touchstart","wheel"].forEach(function(e){addEventListener(e,wake,{passive:true})});
@@ -199,9 +251,9 @@ async function handleBeacon(
   if (hasCookie(request, SELF_COOKIE, "1")) return noContent;
   if (isAutomatedUa(ua) || detectBot(ua) || isDatacenterNetwork(cf)) return noContent;
 
-  let body: { p?: unknown; v?: unknown; t?: unknown };
+  let body: { p?: unknown; v?: unknown; t?: unknown; r?: unknown; q?: unknown };
   try {
-    body = (await request.json()) as { p?: unknown; v?: unknown; t?: unknown };
+    body = (await request.json()) as { p?: unknown; v?: unknown; t?: unknown; r?: unknown; q?: unknown };
   } catch {
     return noContent;
   }
@@ -229,15 +281,30 @@ async function handleBeacon(
   else return noContent;
   if (isProbePath(path) || isStaticAsset(path)) return noContent;
 
+  const referrer = typeof body.r === "string" ? body.r.slice(0, 300) : "";
+  const search = typeof body.q === "string" ? body.q.slice(0, 300) : "";
+  const { source, refHost, tag } = classifySource(referrer, search, url.hostname);
+
   const ts = new Date().toISOString();
   const ip = request.headers.get("CF-Connecting-IP") ?? "";
   ctx.waitUntil(
     visitorId(env.VISITOR_SALT ?? "", ts.slice(0, 10), ip, ua)
       .then((vid) =>
         env.DB.prepare(
-          "INSERT INTO beacon_views (ts, path, country, city, region, visitor_id, view_id) VALUES (?, ?, ?, ?, ?, ?, ?)",
+          "INSERT INTO beacon_views (ts, path, country, city, region, visitor_id, view_id, source, ref_host, tag) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         )
-          .bind(ts, path, cf?.country ?? "", cf?.city ?? "", cf?.region ?? "", vid, viewId)
+          .bind(
+            ts,
+            path,
+            cf?.country ?? "",
+            cf?.city ?? "",
+            cf?.region ?? "",
+            vid,
+            viewId,
+            source,
+            refHost,
+            tag,
+          )
           .run(),
       )
       .catch((e) => console.error("crawler-logger beacon insert failed:", e)),

@@ -214,7 +214,10 @@ export function buildHtmlReport(opts: {
   aiPaths: PathRow[];
   filtered: CountRow[];
   networks: PathRow[];
-  timing: CountRow[];
+  sources: CountRow[];
+  referrers: PathRow[];
+  aiSummary: CountRow[];
+  methodSummary: CountRow[];
   verified: boolean;
   countryLabel: (code: string) => string;
 }): string {
@@ -228,25 +231,28 @@ export function buildHtmlReport(opts: {
     <p style="margin:0 0 20px;font-size:14px;color:#666;">Weekly traffic report · ${esc(date)}</p>
     <p style="margin:0 0 16px;font-size:13px;color:#888;">UTC window: ${esc(opts.windowStart)} → ${esc(opts.windowEnd)}</p>
 
-    <h2 style="font-size:16px;color:#1a1a1a;margin:0 0 8px;">AI vs human</h2>
-    <p style="margin:0 0 8px;font-size:12px;color:#888;">Verified views are counted only when a real browser rendered the page and ran JavaScript. The edge-filtered figure is the older, looser count, kept as an upper bound. Unique visitors are counted per day (anonymous daily hash, no cookies), so a person who visits on 3 days counts 3 times.</p>
+    <h2 style="font-size:16px;color:#1a1a1a;margin:0 0 8px;">People</h2>
+    <p style="margin:0 0 8px;font-size:12px;color:#888;">Counted only when a real browser rendered the page. Active time runs only while the tab is visible, focused and in use. Unique visitors are counted per day (anonymous daily hash, no cookies).</p>
     ${buildSummaryTable(opts.summary)}
 
-    <h2 style="font-size:16px;color:#1a1a1a;margin:24px 0 8px;">Active time per page view</h2>
-    <p style="margin:0 0 8px;font-size:12px;color:#888;">Counted only while the tab is visible, focused and in use, so a page left open in a background tab adds nothing. Capped at 30 minutes per view.</p>
-    ${buildSummaryTable(opts.timing).replace(">Traffic<", ">Measure<")}
+    <h2 style="font-size:16px;color:#1a1a1a;margin:24px 0 8px;">How they found you</h2>
+    <p style="margin:0 0 8px;font-size:12px;color:#888;">The first page of each visit, so a visit that clicks through four pages counts once. Direct means no referring site: typed, bookmarked, or clicked from a desktop email or chat app.</p>
+    ${buildFilteredTable(opts.sources).replace(">Reason<", ">Source<")}
+    ${buildPathTable("Referring sites and tagged links", opts.referrers)}
 
-    <h2 style="font-size:16px;color:#1a1a1a;margin:0 0 8px;">AI crawlers (ranked)</h2>
-    ${buildRankedBotTable(opts.bots)}
+    ${buildPathTable("Top pages", opts.humanPaths)}
 
-    <h2 style="font-size:16px;color:#1a1a1a;margin:0 0 8px;">Human visitors by location</h2>
+    <h2 style="font-size:16px;color:#1a1a1a;margin:24px 0 8px;">Where they were</h2>
     <p style="margin:0 0 8px;font-size:12px;color:#888;">Country and city from Cloudflare edge (best effort). ${opts.verified ? "From verified (JavaScript) views." : "From edge-filtered views; verified views not available yet."}</p>
     ${buildGeoTable(opts.geo, opts.countryLabel)}
 
-    ${buildPathTable("Top paths: humans", opts.humanPaths)}
+    <h2 style="font-size:16px;color:#1a1a1a;margin:32px 0 8px;">AI crawlers</h2>
+    ${buildSummaryTable(opts.aiSummary).replace(">Traffic<", ">Traffic<")}
+    ${buildRankedBotTable(opts.bots)}
     ${buildPathTable("Top paths: AI crawlers", opts.aiPaths)}
 
-    <h2 style="font-size:16px;color:#1a1a1a;margin:24px 0 8px;">Filtered out (not counted as human)</h2>
+    <h2 style="font-size:16px;color:#1a1a1a;margin:32px 0 8px;">Counting method and junk filtered</h2>
+    ${buildSummaryTable(opts.methodSummary).replace(">Traffic<", ">Count<")}
     ${buildFilteredTable(opts.filtered)}
     ${buildPathTable("Top hosting networks filtered", opts.networks)}
 
