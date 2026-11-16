@@ -54,12 +54,7 @@ const MANUAL_LOCATION: {
   country: string;
   countryCode: string;
   timeZone: string;
-} | null = {
-  state: "Tuscany",
-  country: "Italy",
-  countryCode: "IT",
-  timeZone: "Europe/Rome",
-};
+} | null = null;
 
 const DEFAULT_WORKER_URL = "https://gps-tracker.kimbersykes87.workers.dev";
 const DEFAULT_USER_ID = "device_26a4f9dd";
