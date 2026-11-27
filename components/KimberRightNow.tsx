@@ -256,6 +256,11 @@ export function KimberRightNow() {
         />
       </button>
 
+      {!open ? (
+        <p className="px-5 pb-5 text-sm text-[var(--color-muted)] sm:px-6 sm:pb-6">
+          Based in London and working worldwide. Open this panel for Kimber&apos;s current location and local time.
+        </p>
+      ) : null}
       {open ? (
         <div id="kimber-right-now-panel" className="px-5 pb-5 sm:px-6 sm:pb-6">
           {status.loading && !status.data ? (

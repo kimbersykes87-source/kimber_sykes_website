@@ -14,6 +14,35 @@
 import fs from "node:fs";
 import path from "node:path";
 
+/** Google requires a full ISO 8601 datetime with timezone for dateModified; widen bare dates. */
+export function isoDateTime(d) {
+  if (!d) return d;
+  const v = String(d).trim();
+  return /^\d{4}-\d{2}-\d{2}$/.test(v) ? `${v}T00:00:00+00:00` : v;
+}
+
+
+const COUNTRY_CODES = {
+  UK: "GB", Scotland: "GB", USA: "US", UAE: "AE", Australia: "AU", France: "FR", Italy: "IT", "New Zealand": "NZ",
+};
+
+/** Venue (when the copy names one) plus locality and ISO country, from fields already published on the page. */
+function placeFor(p) {
+  const parts = String(p.location || "").split(",").map((s) => s.trim()).filter(Boolean);
+  const countryLabel = parts.length > 1 ? parts[parts.length - 1] : parts[0];
+  const locality = parts.length > 1 ? parts.slice(0, -1).join(", ") : undefined;
+  const country = COUNTRY_CODES[countryLabel];
+  const address =
+    country || locality
+      ? { "@type": "PostalAddress", ...(locality ? { addressLocality: locality } : {}), ...(country ? { addressCountry: country } : {}) }
+      : undefined;
+  return {
+    "@type": "Place",
+    name: p.venue ? `${p.venue}, ${p.location}` : p.location,
+    ...(address ? { address } : {}),
+  };
+}
+
 export function readJpegOrPngSize(file) {
   try {
     const buf = fs.readFileSync(file);
@@ -89,7 +118,7 @@ export function createSchemaBuilder({ site, identity, projects, publicDir }) {
       homeLocation: { "@type": "Place", name: identity.baseLocality, address },
       knowsAbout: identity.knowsAbout,
       sameAs: identity.sameAs,
-      email: `mailto:${identity.contact.email}`,
+      email: identity.contact.email,
       worksFor: { "@id": ids.business },
       mainEntityOfPage: { "@id": `${site}/about#webpage` },
     };
@@ -142,7 +171,7 @@ export function createSchemaBuilder({ site, identity, projects, publicDir }) {
   function webPageNode(route, type, { title, description, extra = {}, breadcrumb = true }) {
     return {
       "@type": type,
-      "@id": `${pageUrl(route)}#webpage`,
+      "@id": route === "/" ? `${site}/#webpage` : `${pageUrl(route)}#webpage`,
       url: pageUrl(route),
       name: title,
       ...(description ? { description } : {}),
@@ -179,12 +208,12 @@ export function createSchemaBuilder({ site, identity, projects, publicDir }) {
       dateCreated: String(p.year),
       creator: credit,
       sponsor: { "@type": "Organization", name: p.client },
-      locationCreated: { "@type": "Place", name: p.location },
+      locationCreated: placeFor(p),
       genre: SECTOR_LABEL(identity, p.sector),
       isPartOf: { "@id": ids.workCollection },
       mainEntityOfPage: { "@id": `${pageUrl(route)}#webpage` },
       inLanguage: "en-GB",
-      ...(p.updated ? { dateModified: p.updated } : {}),
+      ...(p.updated ? { dateModified: isoDateTime(p.updated) } : {}),
     };
     if (p.agency && p.agency !== "Independent") {
       node.producer = { "@type": "Organization", name: p.agency };
@@ -217,7 +246,7 @@ export function createSchemaBuilder({ site, identity, projects, publicDir }) {
       }
       if (route === "/about") {
         extra.mainEntity = { "@id": ids.person };
-        if (identity.aboutUpdated) extra.dateModified = identity.aboutUpdated;
+        if (identity.aboutUpdated) extra.dateModified = isoDateTime(identity.aboutUpdated);
         // The three services live on the About ("Why") page as anchored sections.
         const services = (identity.services ?? []).map((svc) => ({
           "@type": "Service",
@@ -276,7 +305,7 @@ export function createSchemaBuilder({ site, identity, projects, publicDir }) {
             mainEntity: { "@id": `${pageUrl(route)}#work` },
             about: { "@id": ids.person },
             primaryImageOfPage: { "@type": "ImageObject", url: abs(p.heroImage) },
-            ...(p.updated ? { dateModified: p.updated } : {}),
+            ...(p.updated ? { dateModified: isoDateTime(p.updated) } : {}),
           },
         }),
       );

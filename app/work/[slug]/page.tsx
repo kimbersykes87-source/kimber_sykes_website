@@ -6,7 +6,7 @@ import { Container, Section } from "@/components/layout";
 import { splitBodyParagraphs } from "@/lib/body";
 import { getAdjacentProjects, getProjectBySlug, projects } from "@/lib/data";
 import { getProjectGalleryFromPublic } from "@/lib/gallery";
-import { caseStudyDescription, caseStudyHeroAlt, caseStudyPageTitle, clientAndProject } from "@/lib/case-study-meta";
+import { caseStudyDescription, caseStudyHeroAlt, caseStudyPageTitle, clientAndProject, photoAlt } from "@/lib/case-study-meta";
 import type { Project } from "@/lib/types";
 import { IDENTITY } from "@/lib/identity";
 import { buildPageMetadata } from "@/lib/seo";
@@ -35,8 +35,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   });
 }
 
-function projectGalleryAlt(project: Project, index: number, total: number): string {
-  return `${clientAndProject(project)}, event photograph ${index + 1} of ${total}`;
+function projectGalleryAlt(project: Project, src: string, index: number, total: number): string {
+  return photoAlt(src) ?? `${clientAndProject(project)}, event photograph ${index + 1} of ${total}`;
 }
 
 export default async function ProjectPage(props: Props) {
@@ -130,7 +130,7 @@ export default async function ProjectPage(props: Props) {
                       <div className="relative aspect-[3/2] overflow-hidden rounded-lg bg-neutral-900">
                         <Image
                           src={src}
-                          alt={projectGalleryAlt(project, i, gallery.length)}
+                          alt={projectGalleryAlt(project, src, i, gallery.length)}
                           fill
                           className="object-cover"
                           sizes="(max-width: 768px) 100vw, 50vw"

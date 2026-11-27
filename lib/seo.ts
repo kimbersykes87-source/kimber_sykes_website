@@ -10,7 +10,7 @@ export const DEFAULT_OG_IMAGE_ALT = `${IDENTITY.name}, freelance ${IDENTITY.role
 
 export const SITE_NAME = IDENTITY.name;
 
-export const HOME_TITLE = `${IDENTITY.name} | Freelance ${IDENTITY.roles.join(", ")}`;
+export const HOME_TITLE = `${IDENTITY.name} | Freelance ${IDENTITY.roles[0]}, ${IDENTITY.baseLocality}`;
 
 export const HOME_DESCRIPTION = IDENTITY.metaDescription;
 

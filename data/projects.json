@@ -7,6 +7,7 @@
     "role": "Senior Production Manager",
     "year": 2026,
     "location": "London, UK",
+    "venue": "Tobacco Dock",
     "sector": "B2B Tech",
     "heroImage": "/images/work/google-cloud-summit-2026/02.jpg",
     "gallery": [
@@ -54,6 +55,7 @@
     "role": "Technical Director",
     "year": 2026,
     "location": "London, UK",
+    "venue": "Olympia London",
     "sector": "B2B Tech",
     "heroImage": "/images/work/xerocon-london-2026/02.jpg",
     "gallery": [
@@ -92,6 +94,7 @@
     "role": "Technical Director",
     "year": 2026,
     "location": "Denver, USA",
+    "venue": "Colorado Convention Center",
     "sector": "B2B Tech",
     "heroImage": "/images/work/xerocon-denver-2026/01.jpg",
     "gallery": [
@@ -160,6 +163,7 @@
     "role": "Senior Production Manager",
     "year": 2025,
     "location": "London, UK",
+    "venue": "Tobacco Dock",
     "sector": "B2B Tech",
     "heroImage": "/images/work/google-cloud-summit-2025/hero.jpg",
     "gallery": [
@@ -195,6 +199,7 @@
     "role": "Senior Production Manager",
     "year": 2024,
     "location": "London, UK",
+    "venue": "Tobacco Dock",
     "sector": "B2B Tech",
     "heroImage": "/images/work/google-cloud-summit-2024/hero.jpg",
     "gallery": [
@@ -224,6 +229,7 @@
     "role": "Production Director",
     "year": 2022,
     "location": "Paris, France",
+    "venue": "Cirque d'Hiver",
     "sector": "Consumer",
     "heroImage": "/images/work/netflix-stranger-things/hero.jpg",
     "gallery": [
@@ -257,6 +263,7 @@
     "role": "Executive Producer",
     "year": 2023,
     "location": "London, UK",
+    "venue": "Hello Love",
     "sector": "Consumer",
     "heroImage": "/images/work/canva-studio/hero.jpg",
     "gallery": [
@@ -287,6 +294,7 @@
     "role": "Executive Producer",
     "year": 2025,
     "location": "Sydney, Australia",
+    "venue": "Luna Park Sydney",
     "sector": "Consumer",
     "heroImage": "/images/work/geely-auto/hero.jpg",
     "gallery": [
@@ -319,6 +327,7 @@
     "role": "Technical Director",
     "year": 2024,
     "location": "Nashville, USA",
+    "venue": "Music City Center",
     "sector": "B2B Tech",
     "heroImage": "/images/work/xerocon-nashville/hero.jpg",
     "gallery": [
@@ -377,6 +386,7 @@
     "role": "Technical Director",
     "year": 2019,
     "location": "London, UK",
+    "venue": "Old Spitalfields Market",
     "sector": "Consumer",
     "heroImage": "/images/work/microsoft-lcf/hero.jpg",
     "gallery": [],
@@ -408,6 +418,7 @@
     "role": "Senior Producer",
     "year": 2018,
     "location": "London, UK",
+    "venue": "55 Regent Street",
     "sector": "Consumer",
     "heroImage": "/images/work/google-pixel-3/hero.jpg",
     "gallery": [
@@ -439,6 +450,7 @@
     "role": "Executive Producer",
     "year": 2024,
     "location": "Melbourne, Australia",
+    "venue": "Melbourne Airport",
     "sector": "Sports",
     "heroImage": "/images/work/aperol-spritz/hero.jpg",
     "gallery": [
@@ -530,6 +542,7 @@
     "role": "Senior Producer",
     "year": 2016,
     "location": "Troon, Scotland",
+    "venue": "Royal Troon",
     "sector": "Sports",
     "heroImage": "/images/work/mastercard-british-open/hero.jpg",
     "gallery": [
@@ -553,6 +566,7 @@
     "role": "Senior Producer",
     "year": 2017,
     "location": "London, UK",
+    "venue": "Fountain Studios",
     "sector": "Consumer",
     "heroImage": "/images/work/mtv-ema/hero.jpg",
     "gallery": [
@@ -586,6 +600,7 @@
     "role": "Lead Producer",
     "year": 2017,
     "location": "London, UK",
+    "venue": "ExCeL London",
     "sector": "B2B Tech",
     "heroImage": "/images/work/soundcloud/hero.jpg",
     "gallery": [],
@@ -611,6 +626,7 @@
     "role": "Project Lead",
     "year": 2013,
     "location": "London, UK",
+    "venue": "Greenwich Peninsula",
     "sector": "Consumer",
     "heroImage": "/images/work/emirates-aviation/hero.jpg",
     "gallery": [
@@ -709,6 +725,7 @@
     "role": "Senior Producer",
     "year": 2014,
     "location": "Hoylake, UK",
+    "venue": "Royal Liverpool",
     "sector": "Sports",
     "heroImage": "/images/work/ntt-data/hero.jpg",
     "gallery": [
@@ -797,6 +814,7 @@
     "role": "Project Lead",
     "year": 2021,
     "location": "Dubai, UAE",
+    "venue": "Al Wasl Plaza, Expo 2020 Dubai",
     "sector": "Consumer",
     "heroImage": "/images/work/expo-2020/hero.jpg",
     "gallery": [
@@ -919,6 +937,7 @@
     "role": "Producer",
     "year": 2011,
     "location": "London, UK",
+    "venue": "Classic Car Club",
     "sector": "Consumer",
     "heroImage": "/images/work/rizla/hero.jpg",
     "gallery": [
@@ -945,6 +964,7 @@
     "role": "Executive Producer",
     "year": 2024,
     "location": "Sydney, Australia",
+    "venue": "Darling Harbour",
     "sector": "Sports",
     "heroImage": "/images/work/aqua-rugby/hero.jpg",
     "gallery": [
@@ -976,6 +996,7 @@
     "role": "Executive Producer",
     "year": 2022,
     "location": "London, UK",
+    "venue": "Tower Vaults",
     "sector": "Consumer",
     "heroImage": "/images/work/gunpowder-plot/hero.jpg",
     "gallery": [

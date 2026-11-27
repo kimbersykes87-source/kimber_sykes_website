@@ -1,5 +1,13 @@
 import { excerptFirstSentence } from "@/lib/body";
 import type { Project } from "@/lib/types";
+import galleryAlt from "@/data/gallery-alt.json";
+
+const PHOTO_ALT: Record<string, string> = galleryAlt;
+
+/** Description of what a case study photograph shows, written from the photograph itself. */
+export function photoAlt(src: string): string | undefined {
+  return PHOTO_ALT[src];
+}
 
 /** Browser tab title: project name once, role credit exactly as written, site name once. */
 export function caseStudyPageTitle(project: Project): string {
@@ -13,9 +21,11 @@ export function clientAndProject(project: Project): string {
     : `${project.client} ${project.project}`;
 }
 
-/** Hero image alt: what, for whom, where and when. */
+/** Hero image alt: what the photograph shows, then for whom, where and when. */
 export function caseStudyHeroAlt(project: Project): string {
-  return `${clientAndProject(project)} in ${project.location}, ${project.year}`;
+  const context = `${clientAndProject(project)} in ${project.location}, ${project.year}`;
+  const shown = photoAlt(project.heroImage);
+  return shown ? `${shown}. ${context}` : context;
 }
 
 /**

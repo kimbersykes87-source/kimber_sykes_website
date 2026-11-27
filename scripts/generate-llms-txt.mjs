@@ -37,11 +37,14 @@ function facts(p) {
 const url = (p) => `${site}/work/${p.slug}`;
 const bySector = (sector) => projects.filter((p) => p.sector === sector);
 
+const lastUpdated = [id.aboutUpdated, ...projects.map((p) => p.updated)].filter(Boolean).sort().pop();
+
 const intro = [
   `# ${id.name}`,
   "",
   `> ${id.oneLiner}`,
   "",
+  ...(lastUpdated ? [`Last updated: ${lastUpdated}`, ""] : []),
   `${id.name} has ${id.yearsExperience} years of experience in live events and has delivered work on site in ${countryCount} countries. He is based in ${id.baseLocality} and works worldwide, usually engaged by agencies to lead production for their clients. Role credits on this site are stated exactly as given on each project.`,
   "",
 ];
@@ -118,17 +121,18 @@ for (const sector of SECTOR_ORDER) {
     full.push(`- Kimber's credit: ${p.role}`);
     full.push(`- Agency: ${p.agency}`);
     full.push(`- Location: ${p.location}`);
+    if (p.venue) full.push(`- Venue: ${p.venue}`);
     full.push(`- Year: ${p.year}`, "");
     if (p.summary) {
       full.push(p.summary, "");
-      if (p.brief) full.push("What was the brief?", "", p.brief, "");
+      if (p.brief) full.push("#### What was the brief?", "", p.brief, "");
       const lists = [
         ["Scale and constraints", p.scale],
         ["What was Kimber responsible for?", p.responsibilities],
         ["Technical and production highlights", p.highlights],
       ];
-      for (const [h, items] of lists) if (items?.length) full.push(`${h}`, "", ...items.map((i) => `- ${i}`), "");
-      if (p.outcome) full.push("Outcome", "", p.outcome, "");
+      for (const [h, items] of lists) if (items?.length) full.push(`#### ${h}`, "", ...items.map((i) => `- ${i}`), "");
+      if (p.outcome) full.push("#### Outcome", "", p.outcome, "");
     } else {
       full.push(p.body.trim(), "");
     }

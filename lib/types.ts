@@ -8,6 +8,8 @@ export type Project = {
   role: string;
   year: number;
   location: string;
+  /** Venue already named in the case study copy; used for schema locationCreated. */
+  venue?: string;
   sector: Sector;
   heroImage: string;
   gallery: string[];

@@ -1,7 +1,10 @@
 import Image from "next/image";
+import Link from "next/link";
 import type { Metadata } from "next";
 import { agencies, clients } from "@/lib/data";
 import { logoFit } from "@/lib/logoDisplay";
+import { clientAndProject } from "@/lib/case-study-meta";
+import { getAgencyWork, getClientWork } from "@/lib/clientWork";
 import { Container, Section } from "@/components/layout";
 import { buildPageMetadata, pageTitle } from "@/lib/seo";
 import type { ReactNode } from "react";
@@ -36,6 +39,8 @@ export const metadata: Metadata = buildPageMetadata({
 });
 
 export default function ClientsPage() {
+  const clientWork = getClientWork();
+  const agencyWork = getAgencyWork();
   return (
     <Section>
       <Container>
@@ -84,6 +89,75 @@ export default function ClientsPage() {
             );
           })}
         </ul>
+
+        <hr className="my-16 border-white/10" />
+
+        <section aria-labelledby="client-work-heading">
+          <h2 id="client-work-heading" className="font-display text-xl font-semibold sm:text-2xl">
+            What did Kimber deliver for each brand?
+          </h2>
+          <p className="mt-4 max-w-3xl leading-relaxed text-[var(--color-muted)]">
+            Every brand above, with the case studies and other projects Kimber delivered for it, usually through an
+            agency.
+          </p>
+          <ul className="mt-8 grid max-w-4xl gap-5">
+            {clientWork.map((c) => (
+              <li key={c.id} className="leading-relaxed">
+                <p>
+                  <strong className="font-semibold">{c.name}</strong>
+                  {c.sectors.length ? (
+                    <span className="text-[var(--color-muted)]">{` (${c.sectors.join(", ")})`}</span>
+                  ) : null}
+                </p>
+                {c.caseStudies.length ? (
+                  <ul className="mt-1 space-y-1 text-[var(--color-muted)]">
+                    {c.caseStudies.map((p) => (
+                      <li key={p.slug}>
+                        <Link href={`/work/${p.slug}`} className="text-[var(--color-accent)] hover:underline">
+                          {clientAndProject(p)}
+                        </Link>
+                        {`: ${p.role}${p.agency && p.agency !== "Independent" ? ` for ${p.agency}` : ""}, ${p.location}, ${p.year}`}
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+                {c.otherWork.length ? (
+                  <p className="mt-1 text-[var(--color-muted)]">
+                    {c.caseStudies.length ? "Also: " : ""}
+                    {c.otherWork.join("; ")}
+                  </p>
+                ) : null}
+                {c.note ? <p className="mt-1 text-[var(--color-muted)]">{c.note}</p> : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+
+        <section aria-labelledby="agency-work-heading" className="mt-16">
+          <h2 id="agency-work-heading" className="font-display text-xl font-semibold sm:text-2xl">
+            Which agencies has Kimber worked with?
+          </h2>
+          <ul className="mt-8 grid max-w-4xl gap-4">
+            {agencyWork.map((a) => (
+              <li key={a.id} className="leading-relaxed">
+                <strong className="font-semibold">{a.name}</strong>
+                {a.caseStudies.length ? (
+                  <span className="text-[var(--color-muted)]">
+                    {": "}
+                    {a.caseStudies.map((p, i) => (
+                      <span key={p.slug}>
+                        {i > 0 ? ", " : ""}
+                        <Link href={`/work/${p.slug}`} className="text-[var(--color-accent)] hover:underline">
+                          {clientAndProject(p)}
+                        </Link>
+                      </span>
+                    ))}
+                  </span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
       </Container>
     </Section>
   );
