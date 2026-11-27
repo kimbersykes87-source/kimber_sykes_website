@@ -15,6 +15,7 @@ const ID_BY_CLIENT_LABEL: Record<string, string> = {
   "arise fashion": "arise-fashion",
   "expo 2020": "expo-2020",
   "gunpowder plot": "gunpowder-plot",
+  dotdotdot: "gunpowder-plot",
 };
 
 function norm(s: string) {

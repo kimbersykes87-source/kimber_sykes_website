@@ -8,10 +8,11 @@ const clientNotes = clientNotesData as Record<string, string>;
 /** Client names used in projects or the map that differ from the logo entry's name. */
 const CLIENT_ALIASES: Record<string, string[]> = {
   aperol: ["Aperol Spritz"],
+  "gunpowder-plot": ["dotdotdot"],
 };
 
 /** Map-only clients that have no logo but should still be listed. */
-const EXTRA_CLIENTS: { id: string; name: string }[] = [{ id: "arise-fashion", name: "Arise Fashion" }];
+const EXTRA_CLIENTS: { id: string; name: string }[] = [];
 
 const SECTOR_LABEL: Record<string, string> = {
   "B2B Tech": "B2B tech conferences",

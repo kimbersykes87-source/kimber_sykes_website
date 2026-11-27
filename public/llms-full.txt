@@ -2,7 +2,7 @@
 
 > Kimber Sykes is a London-based freelance Executive Producer, Production Manager and Technical Director, delivering large-scale corporate events worldwide for agencies and brands across B2B tech conferences, consumer brand activations and sports sponsorship programmes.
 
-Last updated: 2026-10-01
+Last updated: 2026-11-28
 
 Kimber Sykes has 23 years of experience in live events and has delivered work on site in 18 countries. He is based in London and works worldwide, usually engaged by agencies to lead production for their clients. Role credits on this site are stated exactly as given on each project.
 
@@ -14,7 +14,7 @@ Kimber Sykes has 23 years of experience in live events and has delivered work on
 - Experience: 23 years
 - Sectors: B2B tech conferences, Consumer brand activations, Sports sponsorship programmes
 - Specialisms: Executive production, Event production management, Technical direction, B2B technology conferences, Consumer brand activations, Experiential marketing, Sports sponsorship activations, Live event production, Audio-visual technical delivery, Show flow and run of show, Exhibition floor management, Touring event programmes
-- Clients include: Google, Google Cloud, Netflix, Canva, Geely, Mastercard, Visa, Emirates, Emirates SkyCargo, Samsung, Johnson & Johnson, Stella McCartney, Aperol, MTV, Microsoft, Xero, NTT Data, Electronic Arts, Sony, Diageo, Philips, SoundCloud, Peugeot, Infiniti, Jaguar, American Express, Commonwealth Bank, Walt Disney, Instagram, Lilly, Destination NSW, CNN, Marriott Group, Tourism NT, B Braun, dnata, DP World, Expo 2020, Gunpowder Plot, Intercontinental Hotels, Jumeirah Hotels, Pfizer, Reed Elsevier, Rizla, Schwarzkopf, Tiger, Yoto
+- Clients include: Google, Google Cloud, Netflix, Canva, Geely, Mastercard, Visa, Emirates, Emirates SkyCargo, Samsung, Johnson & Johnson, Stella McCartney, Aperol, MTV, Microsoft, Xero, NTT Data, Electronic Arts, Sony, Philips, SoundCloud, Peugeot, Infiniti, Jaguar, American Express, Commonwealth Bank, Walt Disney, Instagram, Lilly, Destination NSW, CNN, Marriott Group, Tourism NT, B Braun, dnata, DP World, Expo 2020, Gunpowder Plot, Pfizer, Reed Elsevier, Rizla, Schwarzkopf, Tiger, Yoto
 - Agencies worked with include: Wonder, Jack Morton, Amplify, INVNT, Imagination, Octagon, Pulse Group, BMF, Curiious, AGB Events, Yakusan, Emotive, We Are Listen, Exposure, K&K Productions, Bacchus, Blondefish, Akcelo
 
 ## Services
@@ -75,7 +75,7 @@ Case studies: [Xerocon Denver 2026](https://kimbersykes.com/work/xerocon-denver-
 ## Career summary
 
 - 2015 to present: Freelance, Worldwide. Executive Producer, Senior Production Manager, Technical Director and Project Lead. Engaged by agencies including Wonder, INVNT, Jack Morton, Amplify, Curiious, Octagon, Imagination and BMF to lead production on conferences, brand activations and sports sponsorship programmes.
-- 2012 to 2015: Pulse Group, London. Senior Producer and Account Director. Project led the Emirates Aviation Experience at Greenwich Peninsula with a hand-built team of 40 (c. GBP 7 million), and worked across Emirates' global sports sponsorship programme. Clients included Emirates, NTT Data, dnata, Bentley, DP World, Intercontinental Hotels and Jumeirah Hotels.
+- 2012 to 2015: Pulse Group, London. Senior Producer and Account Director. Project led the Emirates Aviation Experience at Greenwich Peninsula with a hand-built team of 40 (c. GBP 7 million), and worked across Emirates' global sports sponsorship programme. Clients included Emirates, NTT Data, dnata, Bentley and DP World.
 - 2011: Exposure, London. Producer. Produced the live programme for Rizlab, Experiments in Music, for Rizla.
 - 2008 to 2011: t7 event solutions, Sydney. Producer. Clients included American Express, B Braun, CBA, Jaguar, Pfizer, Sony and Telstra. Nominated for Meeting and Event Association Australian Young Professional of the Year 2010.
 - 2003 to 2007: Everest Event Enterprises, Sydney. Principal. Founded a small business providing staffing support for the events industry.
@@ -201,6 +201,7 @@ Xerocon Denver is Xero's flagship US conference for accounting and bookkeeping p
 - A broadcast-equipped main stage plus Supercharge, Discovery, App Spotlight and partner stages
 - An exhibitor hall, podcast recording space and a dedicated small-business-community room
 - 45+ exhibitors
+- Andre Agassi headlined and Rachel Sheerin hosted
 
 #### What was Kimber responsible for?
 
@@ -253,7 +254,7 @@ Senior Production Manager for Wonder on Google Cloud Summit London 2024 at Tobac
 
 #### What was the brief?
 
-Google Cloud Summit London 2024 brought attendees to Tobacco Dock over two days to explore the latest advances in generative AI, security, cloud data and collaboration technologies.
+Google Cloud Summit London 2024 brought attendees to Tobacco Dock over two days in October 2024 to explore the latest advances in generative AI, security, cloud data and collaboration technologies.
 
 #### Scale and constraints
 
@@ -266,6 +267,10 @@ Google Cloud Summit London 2024 brought attendees to Tobacco Dock over two days 
 - Senior Production Manager for the agency, Wonder
 - Delivered all audio-visual elements across the experiential areas
 - Ensured seamless execution across the AI technology activations and exhibitor stands
+
+#### Technical and production highlights
+
+- Google launched its London Startup Hub and AI Playground at the summit
 
 ### Xerocon Nashville 2024
 
@@ -296,34 +301,6 @@ Xerocon is Xero's flagship B2B conference for accounting professionals. The 2024
 - Oversaw the physical installation of the exhibition floor
 - Provided technical and production support to the Sydney-based production team
 
-### SoundCloud Stand at ExCeL London
-
-- URL: https://kimbersykes.com/work/soundcloud
-- Client: SoundCloud
-- Project: SoundCloud Stand at ExCeL London
-- Kimber's credit: Lead Producer
-- Agency: Amplify
-- Location: London, UK
-- Venue: ExCeL London
-- Year: 2017
-
-Lead Producer for Amplify on SoundCloud's bespoke stand at BBC Music Introducing hosts Amplify 2017, ExCeL London.
-
-#### What was the brief?
-
-A bespoke exhibition stand for SoundCloud at BBC Music Introducing hosts Amplify 2017, a music industry weekend at ExCeL London in October 2017, featuring the platform's key products.
-
-#### Scale and constraints
-
-- A weekend event with 15,000+ tickets sold
-- Artists, songwriters, producers and industry professionals
-
-#### What was Kimber responsible for?
-
-- Lead Producer for the agency, Amplify
-- Ran the whole project
-- Supervised delivery of a bespoke web application that let guests explore the SoundCloud platform
-
 ## Case studies: Consumer brand activations
 
 ### Yoto PlayDate London 2026
@@ -352,6 +329,10 @@ Yoto PlayDate London 2026 was a brand experience event for the children's audio 
 - Executive Producer for the agency, Akcelo
 - Led pre-production, including cost planning and supplier procurement for the Yoto Player replica
 - Unavailable for the live dates, so built and contracted a trusted freelance delivery team to carry the project through fabrication, installation and on-site delivery
+
+#### Technical and production highlights
+
+- A stage presentation of Yoto's new Green Button, announced with the 4th Gen Yoto Player and Yoto Mini on 10 September 2026
 
 ### Netflix Stranger Things Fan Experience
 
@@ -451,6 +432,35 @@ Geely Auto's launch into the Australian market was delivered across three connec
 
 - A 360-degree projection blend powered by 37 projectors as the headline moment
 
+### Visa Everywhere Initiative
+
+- URL: https://kimbersykes.com/work/visa-everywhere
+- Client: Visa
+- Project: Visa Everywhere Initiative
+- Kimber's credit: Executive Producer
+- Agency: BMF
+- Location: Paris, France
+- Year: 2019
+
+Executive Producer for BMF on the Visa Everywhere Initiative Women's Global Edition in Paris, 2019, during the FIFA Women's World Cup.
+
+#### What was the brief?
+
+The Visa Everywhere Initiative is a global innovation programme that challenges start-ups to solve tomorrow's payment problems. The 2019 Women's Global Edition final was held in Paris on 7 June 2019, during the opening week of the FIFA Women's World Cup.
+
+#### Scale and constraints
+
+- 12 finalists from six regions across the FinTech and Social Impact challenges
+- Staged during the opening week of the FIFA Women's World Cup France 2019
+- Nearly 1,300 applicants
+- Two category winners, Tez Financial Services (Pakistan) and Green Girls Organization (Cameroon), each awarded US$100,000
+
+#### What was Kimber responsible for?
+
+- Executive Producer for the agency, BMF
+- Produced the Women's Global Edition event
+- Managed venue, supplier and client relationships across the event
+
 ### Microsoft x London College of Fashion
 
 - URL: https://kimbersykes.com/work/microsoft-lcf
@@ -505,7 +515,7 @@ Google Pixel's Curiosity Rooms turned 55 Regent Street, the former Tower Records
 
 #### Scale and constraints
 
-- Three floors at 55 Regent Street
+- Three floors and 12 shop windows at 55 Regent Street
 - A five-week residency
 - Concepted and delivered in eight weeks
 - 36 live events during the residency
@@ -552,6 +562,7 @@ Stella McCartney launched a Sustainable Market of material innovations during th
 
 - A modular, sustainably built installation
 - Stalls 3D printed with PURE.TECH carbon-absorbing material that removes CO2 and VOCs from the air
+- Innovations on show included grape leather made from Veuve Clicquot harvest waste, Kelsun seaweed yarn, Mirum plant-based leather and three Central Saint Martins student projects
 
 ### MTV EMA Awards After Party
 
@@ -587,6 +598,38 @@ MTV's exclusive EMA Awards after party celebrated MTV's return to London after 1
 - A real London Underground carriage as the DJ booth backdrop
 - Sets from DJ EZ, Manny Norte and Ray BLK, among 10 artists
 - More than 25 hours of creative content produced
+
+### SoundCloud Stand at ExCeL London
+
+- URL: https://kimbersykes.com/work/soundcloud
+- Client: SoundCloud
+- Project: SoundCloud Stand at ExCeL London
+- Kimber's credit: Lead Producer
+- Agency: Amplify
+- Location: London, UK
+- Venue: ExCeL London
+- Year: 2017
+
+Lead Producer for Amplify on SoundCloud's bespoke stand at BBC Music Introducing hosts Amplify 2017, ExCeL London.
+
+#### What was the brief?
+
+A bespoke exhibition stand for SoundCloud at BBC Music Introducing hosts Amplify 2017, a music industry weekend at ExCeL London in October 2017, featuring the platform's key products.
+
+#### Scale and constraints
+
+- A weekend event with 15,000+ tickets sold
+- Artists, songwriters, producers and industry professionals
+
+#### What was Kimber responsible for?
+
+- Lead Producer for the agency, Amplify
+- Ran the whole project
+- Supervised delivery of a bespoke web application that let guests explore the SoundCloud platform
+
+#### Technical and production highlights
+
+- SoundCloud opened the weekend with The Creator Class panel, introduced by its CEO Kerry Trainor, followed by sets from Jay Prince and Oshi
 
 ### Emirates Aviation Experience
 
@@ -649,6 +692,7 @@ Electronic Arts' Battlefront II launch activation at Paris Games Week, 1 to 5 No
 - Public and press audiences
 - Peak audience load during live periods
 - 64 consoles running Battlefront II for multiplayer play
+- About 30,000 players played EA games at the show
 
 #### What was Kimber responsible for?
 
@@ -688,6 +732,7 @@ DePuy Synthes and the Johnson & Johnson Institute needed a mobile training lab t
 - Virtual reality operating environments
 - 3D-printed surgical models for hands-on training
 - Hands-on training with the VELYS robotic-assisted system
+- A virtual 3D tour of the lab and live crosses from it at the Australian Orthopaedic Association's Annual Scientific Meeting, 8 to 10 November 2021
 
 ### Expo 2020 UAE National Day Celebration
 
@@ -768,6 +813,7 @@ Parrtjima is Australia's only authentic Aboriginal light festival, set against t
 #### Scale and constraints
 
 - Ten nights, 9 to 18 April 2021
+- Three sites: Alice Springs Desert Park, Araluen Arts Centre and Todd Mall
 - Large-scale light installations, artworks and performances
 - A night-time desert environment
 
@@ -779,7 +825,7 @@ Parrtjima is Australia's only authentic Aboriginal light festival, set against t
 
 #### Outcome
 
-The 2021 festival recorded more than 23,000 attendances over its ten nights.
+The 2021 festival recorded 23,220 attendances over its ten nights, up from 17,000 the year before.
 
 ### The Long Road for Destination NSW
 
@@ -844,11 +890,11 @@ Rizlab, Experiments in Music, was a brand platform funding the creative visions 
 
 Direct event reach grew 600% year on year, reaching half a million people, and PR reach exceeded 16.5 million.
 
-### The Gunpowder Plot Immersive Theatre Experience
+### The Gunpowder Plot Immersive Theatre Experience for dotdotdot
 
 - URL: https://kimbersykes.com/work/gunpowder-plot
-- Client: Gunpowder Plot
-- Project: The Gunpowder Plot Immersive Theatre Experience
+- Client: dotdotdot
+- Project: The Gunpowder Plot Immersive Theatre Experience for dotdotdot
 - Kimber's credit: Executive Producer
 - Agency: dotdotdot
 - Location: London, UK
@@ -877,35 +923,6 @@ The Gunpowder Plot is a permanent immersive theatre experience at the Tower Vaul
 Second place for Immersive Experience and for Storytelling at the blooloop Innovation Awards 2022, and five stars from The Times.
 
 ## Case studies: Sports sponsorship programmes
-
-### Visa Everywhere Initiative
-
-- URL: https://kimbersykes.com/work/visa-everywhere
-- Client: Visa
-- Project: Visa Everywhere Initiative
-- Kimber's credit: Executive Producer
-- Agency: BMF
-- Location: Paris, France
-- Year: 2019
-
-Executive Producer for BMF on the Visa Everywhere Initiative Women's Global Edition in Paris, 2019, during the FIFA Women's World Cup.
-
-#### What was the brief?
-
-The Visa Everywhere Initiative is a global innovation programme that challenges start-ups to solve tomorrow's payment problems. The 2019 Women's Global Edition final was held in Paris on 7 June 2019, during the opening week of the FIFA Women's World Cup.
-
-#### Scale and constraints
-
-- 12 finalists from six regions
-- Staged during the opening week of the FIFA Women's World Cup France 2019
-- Nearly 1,300 applicants
-- Two category winners, each awarded US$100,000
-
-#### What was Kimber responsible for?
-
-- Executive Producer for the agency, BMF
-- Produced the Women's Global Edition event
-- Managed venue, supplier and client relationships across the event
 
 ### Aperol Spritz at the Australian Open 2024
 
@@ -959,14 +976,20 @@ Mastercard's fan experience activation for the UEFA Champions League Final in Mi
 
 #### Scale and constraints
 
-- A matchday weekend
-- Branded touchpoints across the city
+- 26 to 29 May 2016, the matchday weekend in Milan
+- Two sites: Festival Park in Piazza del Duomo and Piazza Castello
+- Two containers, one with two galleries and a 4 m LED wall
 
 #### What was Kimber responsible for?
 
 - Senior Producer for the agency, Octagon
 - On site in Milan for supplier coordination, run of show and live delivery
 - Kept every brand moment consistent through the matchday weekend
+
+#### Technical and production highlights
+
+- The Madness booth, where fans recorded their football stories
+- A Football Barber offering player-inspired haircuts
 
 ### Mastercard at The Open, Royal Troon
 
@@ -991,6 +1014,15 @@ Mastercard's fan activation at The Open brought the brand's hospitality and fan-
 - Delivered the activation on the ground
 - Coordinated build, supplier teams and live operations across the tournament
 
+#### Technical and production highlights
+
+- VR and video booths where fans shared stories of their favourite golf holes
+- A 360 image of Royal Troon's Postage Stamp hole
+
+#### Outcome
+
+Mastercard's #TheHoleStory campaign at The Open collected more than 1,000 golf hole stories and reached nearly 4.3 million golf fans. Half of all card spend on site was on Mastercard, and 82% of patrons said they were highly likely to recommend the brand.
+
 ### Emirates Global Sports Sponsorship Programme
 
 - URL: https://kimbersykes.com/work/emirates-sports
@@ -1001,7 +1033,7 @@ Mastercard's fan activation at The Open brought the brand's hospitality and fan-
 - Location: Global
 - Year: 2015
 
-Senior Producer for Pulse Group on Emirates' global sports sponsorship programme: 10 to 18 events a year across tennis, golf and more.
+Senior Producer for Pulse Group on Emirates' global sports sponsorship programme from 2012 to 2015: 10 to 18 events a year across tennis, golf and more.
 
 #### What was the brief?
 
@@ -1009,6 +1041,7 @@ Emirates' multi-year global sports sponsorship programme spanned some of the wor
 
 #### Scale and constraints
 
+- Four seasons, 2012 to 2015
 - Tennis: the ATP Finals at The O2 in London, Roland Garros, the Barcelona Open, the US Open, Indian Wells and Rome
 - Golf: PGA activations in Dubai, Kuala Lumpur and Shanghai
 - The Commonwealth Games in Glasgow
@@ -1038,7 +1071,9 @@ On-the-ground production for Emirates' Cricket World Cup sponsorship activation,
 
 #### Scale and constraints
 
-- Multiple host cities across Australia and New Zealand
+- Eight fan zones across Australia and New Zealand
+- Opened at Victoria Square, Christchurch, before New Zealand v Sri Lanka, 13 to 14 February 2015
+- Takutai Square, Auckland, for New Zealand v Australia on 28 February 2015
 - Local crews and international stakeholders
 
 #### What was Kimber responsible for?
@@ -1046,6 +1081,10 @@ On-the-ground production for Emirates' Cricket World Cup sponsorship activation,
 - Senior Producer for the agency, Pulse Group
 - Coordinated venue logistics, sponsor show elements and live run of show
 - Kept activations consistent with Emirates' global brand standards
+
+#### Technical and production highlights
+
+- Who Wants to be an Umpire? Testing Centre: fans made the call on 10 clips drawn at random from a library of 110
 
 ### NTT Data: The Open Championship Data Wall
 
