@@ -16,11 +16,12 @@
     "sync:agency-logos": "node scripts/sync-agency-logos.mjs",
     "build:agency-raster-svgs": "node scripts/embed-agency-raster-svg.mjs",
     "strip:pages": "node scripts/strip-out-oversize-for-pages.mjs",
-    "pages:deploy": "npm run build && npm run strip:pages && wrangler pages deploy out --project-name=kimber-sykes-site --branch=main --commit-dirty=true",
+    "pages:deploy": "npm run build && npm run strip:pages && wrangler pages deploy out --project-name=kimber-sykes-site --branch=main --commit-dirty=true && npm run indexnow",
     "portfolio:upload": "wrangler r2 object put kimber-sykes-assets/portfolio/kimber-sykes-professional-portfolio-2026.pdf --file=public/Kimber Sykes - Professional Portfolio - 2026.pdf --content-type=application/pdf --remote",
     "signature:upload": "node scripts/upload-email-signature.mjs",
     "signature:deploy": "npm run signature:upload && npm run assets:deploy",
-    "assets:deploy": "wrangler deploy --config workers/assets/wrangler.toml"
+    "assets:deploy": "wrangler deploy --config workers/assets/wrangler.toml",
+    "indexnow": "node scripts/indexnow.mjs"
   },
   "dependencies": {
     "lucide-react": "^0.554.0",

@@ -450,6 +450,33 @@
     "outcome": "More than 71,000 visitors explored the Curiosity Rooms, with an average dwell time of 21 minutes, and 83% took part in the experiences. Media partnerships reached more than 80 million people online. The project won the Grand Prix at the Campaign Experience Awards, plus Gold for Best Integrated Experience, Best Collaboration, Best Production Experience and Best Food Experience, Silver for Bravest Campaign, and Bronze for Best Digital Experience and Creative Event of the Year."
   },
   {
+    "slug": "philips-ifa-berlin-2018",
+    "client": "Philips",
+    "project": "Philips at IFA Berlin 2018",
+    "agency": "Blondefish",
+    "role": "Executive Producer",
+    "year": 2018,
+    "location": "Berlin, Germany",
+    "venue": "Messe Berlin",
+    "sector": "Consumer",
+    "heroImage": "/images/work/philips-ifa-berlin-2018/hero.jpg",
+    "gallery": [],
+    "body": "Philips' stand at IFA Berlin 2018 presented its personal health and home products under the line \"There's always a way to make life better\", with product zones, live demonstrations and hands-on sets for sleep, cooking and grooming.\n\nAs a freelance Executive Producer for Blondefish, Kimber worked on several Philips projects, and the IFA Berlin 2018 stand was the main one.",
+    "summary": "Executive Producer for Blondefish on the Philips stand at IFA Berlin 2018.",
+    "brief": "Philips' stand at IFA Berlin 2018 presented its personal health and home products under the line \"There's always a way to make life better\".",
+    "responsibilities": [
+      "Freelance Executive Producer for the agency, Blondefish",
+      "The IFA Berlin 2018 stand was the main project across several for Philips"
+    ],
+    "highlights": [
+      "A SmartSleep bedroom set where visitors tried the sleep headband",
+      "A working kitchen with Airfryer and blender demonstrations and a recipe app",
+      "Product zones under lines such as Eat better, Iron better and Feel better",
+      "A suspended sculpture of hair dryers"
+    ],
+    "updated": "2026-12-02"
+  },
+  {
     "slug": "aperol-spritz",
     "client": "Aperol Spritz",
     "project": "Aperol Spritz at the Australian Open 2024",
@@ -514,6 +541,36 @@
       "Open 30 November to 12 December 2023",
       "15+ material innovators, from start-ups to established brands"
     ]
+  },
+  {
+    "slug": "peugeot-inception-e-lion-day",
+    "client": "Peugeot",
+    "project": "Peugeot Inception Concept and E-Lion Day",
+    "agency": "Curiious",
+    "role": "Digital Lead / Producer",
+    "year": 2023,
+    "location": "Las Vegas, USA",
+    "sector": "Consumer",
+    "heroImage": "/images/work/peugeot-inception-e-lion-day/hero.jpg",
+    "gallery": [],
+    "body": "Peugeot opened 2023 with two launches: the world premiere of the Inception Concept at CES in Las Vegas on 5 January, and E-Lion Day on 26 January, where the brand set out its electric future, including five new electric models in two years.\n\nAs Digital Lead / Producer for Curiious, Kimber prepared and versioned the screen content and delivered the invitation system and the full guest email journey.",
+    "summary": "Digital Lead / Producer for Curiious on Peugeot's Inception Concept premiere at CES Las Vegas and E-Lion Day, January 2023.",
+    "brief": "Peugeot opened 2023 with the world premiere of the Inception Concept at CES in Las Vegas on 5 January, followed by E-Lion Day on 26 January, which set out the brand's electric future.",
+    "scale": [
+      "Two launches in January 2023",
+      "The Inception Concept world premiere at CES Las Vegas, 5 January 2023",
+      "E-Lion Day, 26 January 2023: five new electric models announced for the next two years"
+    ],
+    "responsibilities": [
+      "Digital Lead / Producer for the agency, Curiious",
+      "Prepared and versioned the screen content",
+      "Delivered the invitation system and the guest email journey"
+    ],
+    "highlights": [
+      "Screen content spanning the current line-up, the 2036 line-up and the Inception Concept",
+      "A five-email guest journey: invitation, registration, confirmation, instructions and thank you"
+    ],
+    "updated": "2026-12-02"
   },
   {
     "slug": "mastercard-ucl",

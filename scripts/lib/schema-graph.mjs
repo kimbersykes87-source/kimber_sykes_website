@@ -23,7 +23,7 @@ export function isoDateTime(d) {
 
 
 const COUNTRY_CODES = {
-  UK: "GB", Scotland: "GB", USA: "US", UAE: "AE", Australia: "AU", France: "FR", Italy: "IT", "New Zealand": "NZ",
+  UK: "GB", Scotland: "GB", USA: "US", UAE: "AE", Australia: "AU", France: "FR", Italy: "IT", "New Zealand": "NZ", Germany: "DE",
 };
 
 /** Venue (when the copy names one) plus locality and ISO country, from fields already published on the page. */
