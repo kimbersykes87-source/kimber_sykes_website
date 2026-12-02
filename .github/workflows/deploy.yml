@@ -1,0 +1,39 @@
+# Builds the site and deploys it to Cloudflare Pages on every push to master.
+# Needs two repository secrets: CLOUDFLARE_API_TOKEN (Account > Cloudflare Pages > Edit)
+# and CLOUDFLARE_ACCOUNT_ID. The NEXT_PUBLIC values match .env.production (both are public).
+name: Deploy to Cloudflare Pages
+
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      NEXT_PUBLIC_SITE_URL: https://kimbersykes.com
+      NEXT_PUBLIC_PORTFOLIO_PDF_URL: https://assets.kimbersykes.com/portfolio/kimber-sykes-professional-portfolio-2026.pdf
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - run: npm run strip:pages
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy out --project-name=kimber-sykes-site --branch=main --commit-dirty=true
+      - name: Tell Bing about the changes (IndexNow)
+        run: npm run indexnow
