@@ -21,6 +21,8 @@ export interface Env {
   PAGES_ORIGIN: string;
   /** Secret salt for the daily visitor hash (wrangler secret put VISITOR_SALT). */
   VISITOR_SALT?: string;
+  /** Secret for the owner opt-out URL /_ks?k=... (wrangler secret put OWNER_KEY). */
+  OWNER_KEY?: string;
 }
 
 import { AI_CRAWLER_BOT_NAMES } from "../../../lib/ai-crawlers";
@@ -121,9 +123,69 @@ function isDatacenterNetwork(cf: CfGeo | undefined): boolean {
   return org ? DATACENTER_ORG_RE.test(org) : false;
 }
 
+/**
+ * Visit tiers for beacon views:
+ *   human     - a real interaction happened, enough active time, no automation flag
+ *   uncertain - the page rendered but nothing above was true (no interaction, too short,
+ *               or an automation flag was present). Counted separately, never as a person.
+ *   bot       - what the edge filters already catch (UA, hosting network, probe paths);
+ *               those requests never reach the beacon at all.
+ * A Direct landing with no interaction is Uncertain by this rule whatever its length,
+ * and anything under MIN_HUMAN_MS is Uncertain even with an interaction.
+ */
+const MIN_HUMAN_MS = 3000;
+
+/** Flags that, on their own, hold a visit at Uncertain. nogl / vpodd are recorded only. */
+const AUTOMATION_FLAGS = ["wd", "nolang", "vp0", "swgl"];
+
+/** The flags this update should be judged on: the new string if sent, else what is stored. */
+const MERGED_FLAGS_SQL = "CASE WHEN ?3 <> '' THEN ?3 ELSE COALESCE(flags, '') END";
+
+/** SQL: true when the flags expression contains any automation flag. */
+function hasAutomationFlagSql(expr: string): string {
+  return AUTOMATION_FLAGS.map((f) => `instr(',' || ${expr} || ',', ',${f},') > 0`).join(" OR ");
+}
+
+const KNOWN_FLAGS = [...AUTOMATION_FLAGS, "nogl", "vpodd"];
+
+function cleanFlags(raw: string): string {
+  return raw
+    .split(",")
+    .map((f) => f.trim().toLowerCase())
+    .filter((f) => KNOWN_FLAGS.includes(f))
+    .slice(0, 6)
+    .join(",");
+}
+
 const CANONICAL_HOST = "kimbersykes.com";
-/** Visit https://kimbersykes.com/?ks_self=1 once per browser to exclude yourself. ?ks_self=0 undoes it. */
+/**
+ * Owner opt-out. Visit https://kimbersykes.com/_ks?k=<OWNER_KEY> once in each browser you use
+ * and that browser stops being counted anywhere for five years; add &off=1 to undo it.
+ * The older ?ks_self=1 / ?ks_self=0 on any page still works.
+ */
 const SELF_COOKIE = "ks_self";
+const SELF_PATH = "/_ks";
+const SELF_MAX_AGE = 5 * 365 * 24 * 60 * 60;
+
+function selfCookie(on: boolean): string {
+  return `${SELF_COOKIE}=${on ? "1" : ""}; Path=/; Max-Age=${on ? SELF_MAX_AGE : 0}; Secure; SameSite=Lax`;
+}
+
+function selfPage(on: boolean): Response {
+  const body = `<!doctype html><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>Analytics</title><body style="font:16px system-ui;margin:3rem auto;max-width:28rem;padding:0 1rem;">
+<h1 style="font-size:18px;">${on ? "This browser is excluded" : "This browser is counted again"}</h1>
+<p>${on ? "Your visits from this browser will not appear in the weekly report." : "Visits from this browser will appear in the weekly report again."}</p>
+</body>`;
+  return new Response(body, {
+    status: 200,
+    headers: {
+      "Content-Type": "text/html; charset=utf-8",
+      "Cache-Control": "no-store",
+      "Set-Cookie": selfCookie(on),
+    },
+  });
+}
 
 function detectBot(userAgent: string): string | null {
   if (!userAgent) return null;
@@ -203,21 +265,40 @@ function preCheck(request: Request, url: URL, ua: string, cf: CfGeo | undefined)
  * without this only the landing page would ever be counted. Repeats of the same path
  * within 2 seconds are ignored so one navigation cannot double-count.
  *
+ * Engagement + automation flags: the script no longer bails out on navigator.webdriver.
+ * It records an interaction flag (i) the first time a real person scrolls, moves a pointer
+ * more than 8px, taps, clicks, scrolls the wheel or types, and a comma-separated flags string
+ * (f): wd (navigator.webdriver), nolang (empty navigator.languages), vp0 / vpodd (zero or tiny
+ * viewport), swgl (SwiftShader / llvmpipe / software WebGL renderer), nogl (no WebGL at all).
+ * Nothing is blocked on these: the server uses them to tier the visit.
+ *
  * Active time: each view gets a random id and counts only seconds where the tab is
  * visible, the window has focus, and there was input in the last 15 seconds (so quiet reading counts), capped
  * at 30 minutes. The total is sent when the page is hidden, left or navigated away
  * from (and once a minute for long reads), and updates that view's row.
  */
 const BEACON_PATH = "/api/pv";
-const BEACON_SCRIPT = `<script>(function(){try{if(navigator.webdriver)return;var P="${BEACON_PATH}",IDLE=15e3,CAP=18e5,cur=null,active=false,last=0,idle=0;
+const BEACON_SCRIPT = `<script>(function(){try{var P="${BEACON_PATH}",IDLE=15e3,CAP=18e5,cur=null,active=false,last=0,idle=0,inter=0,px=null,FL=null;
+function flags(){if(FL!==null)return FL;var f=[];try{
+if(navigator.webdriver)f.push("wd");
+if(!navigator.languages||!navigator.languages.length)f.push("nolang");
+var w=window.innerWidth||0,h=window.innerHeight||0;
+if(w<1||h<1)f.push("vp0");else if(w<320||h<320)f.push("vpodd");
+var c=document.createElement("canvas"),g=null;try{g=c.getContext("webgl")||c.getContext("experimental-webgl")}catch(e){}
+if(!g){f.push("nogl")}else{var x=g.getExtension("WEBGL_debug_renderer_info"),r=x?String(g.getParameter(x.UNMASKED_RENDERER_WEBGL)||""):"";
+if(/swiftshader|llvmpipe|software\s*rasterizer|mesa\s*offscreen/i.test(r))f.push("swgl")}
+}catch(e){}FL=f.join(",");return FL}
 function post(o){try{var b=JSON.stringify(o);if(navigator.sendBeacon){navigator.sendBeacon(P,new Blob([b],{type:"application/json"}))}else{fetch(P,{method:"POST",body:b,keepalive:true,headers:{"Content-Type":"application/json"}})}}catch(e){}}
 function engaged(){return document.visibilityState==="visible"&&document.hasFocus()&&Date.now()-idle<IDLE}
 function tick(){var n=Date.now();if(cur&&active){cur.ms+=n-last;if(cur.ms>CAP)cur.ms=CAP}last=n;active=engaged()}
-function flush(final){if(!cur)return;tick();var ms=Math.round(cur.ms);if(ms>=1000&&ms!==cur.sent){cur.sent=ms;post({v:cur.id,t:ms})}if(final)cur=null}
-function start(path){if(cur&&cur.path===path&&Date.now()-cur.at<2e3)return;var first=!cur;flush(true);var id=Date.now().toString(36)+Math.random().toString(36).slice(2,10);cur={id:id,path:path,ms:0,at:Date.now()};idle=last=Date.now();active=engaged();var m={p:path,v:id};if(first){m.r=document.referrer||"";m.q=location.search||""}post(m)}
+function flush(final){if(!cur)return;tick();var ms=Math.round(cur.ms);if((ms>=1000&&ms!==cur.sent)||(inter&&!cur.si)){cur.sent=ms;cur.si=inter;post({v:cur.id,t:ms,i:inter,f:flags()})}if(final)cur=null}
+function start(path){if(cur&&cur.path===path&&Date.now()-cur.at<2e3)return;var first=!cur;flush(true);var id=Date.now().toString(36)+Math.random().toString(36).slice(2,10);cur={id:id,path:path,ms:0,at:Date.now(),si:0};idle=last=Date.now();active=engaged();var m={p:path,v:id,f:flags(),i:inter};if(first){m.r=document.referrer||"";m.q=location.search||""}post(m)}
 function later(){setTimeout(function(){if(document.visibilityState==="visible")start(location.pathname)},600)}
+function mark(){if(!inter){inter=1;if(cur)flush(false)}}
 function wake(){idle=Date.now();tick()}
-["mousemove","keydown","scroll","click","touchstart","wheel"].forEach(function(e){addEventListener(e,wake,{passive:true})});
+function onMove(e){wake();if(px===null){px=[e.clientX||0,e.clientY||0];return}var dx=(e.clientX||0)-px[0],dy=(e.clientY||0)-px[1];if(dx*dx+dy*dy>64)mark()}
+addEventListener("mousemove",onMove,{passive:true});addEventListener("pointermove",onMove,{passive:true});
+["keydown","scroll","click","touchstart","wheel"].forEach(function(e){addEventListener(e,function(){wake();mark()},{passive:true})});
 addEventListener("focus",wake);addEventListener("blur",tick);
 addEventListener("visibilitychange",function(){tick();if(document.visibilityState==="visible"){wake();if(!cur)later()}else{flush(false)}});
 addEventListener("pagehide",function(){flush(true)});
@@ -251,25 +332,47 @@ async function handleBeacon(
   if (hasCookie(request, SELF_COOKIE, "1")) return noContent;
   if (isAutomatedUa(ua) || detectBot(ua) || isDatacenterNetwork(cf)) return noContent;
 
-  let body: { p?: unknown; v?: unknown; t?: unknown; r?: unknown; q?: unknown };
+  let body: {
+    p?: unknown;
+    v?: unknown;
+    t?: unknown;
+    r?: unknown;
+    q?: unknown;
+    i?: unknown;
+    f?: unknown;
+  };
   try {
-    body = (await request.json()) as { p?: unknown; v?: unknown; t?: unknown; r?: unknown; q?: unknown };
+    body = (await request.json()) as typeof body;
   } catch {
     return noContent;
   }
+
+  const interacted = body.i === 1 || body.i === true ? 1 : 0;
+  const flags = typeof body.f === "string" ? cleanFlags(body.f) : "";
 
   const viewId =
     typeof body.v === "string" && /^[a-z0-9]{8,32}$/.test(body.v) ? body.v : null;
   if (!viewId) return noContent;
 
-  // Active-time update for a view already logged.
+  // Active-time / engagement update for a view already logged. Recomputes the tier from
+  // the merged values: interaction sticks once seen, flags are kept, active time only grows.
   if (typeof body.t === "number" && Number.isFinite(body.t)) {
     const activeMs = Math.min(Math.max(Math.round(body.t), 0), 1_800_000);
     ctx.waitUntil(
       env.DB.prepare(
-        "UPDATE beacon_views SET active_ms = ? WHERE view_id = ? AND COALESCE(active_ms, 0) < ?",
+        `UPDATE beacon_views SET
+           active_ms = MAX(COALESCE(active_ms, 0), ?1),
+           interacted = CASE WHEN ?2 = 1 THEN 1 ELSE COALESCE(interacted, 0) END,
+           flags = CASE WHEN ?3 <> '' THEN ?3 ELSE flags END,
+           tier = CASE
+             WHEN ${hasAutomationFlagSql(MERGED_FLAGS_SQL)} THEN 'uncertain'
+             WHEN (CASE WHEN ?2 = 1 THEN 1 ELSE COALESCE(interacted, 0) END) = 1
+                  AND MAX(COALESCE(active_ms, 0), ?1) >= ?4 THEN 'human'
+             ELSE 'uncertain'
+           END
+         WHERE view_id = ?5`,
       )
-        .bind(activeMs, viewId, activeMs)
+        .bind(activeMs, interacted, flags, MIN_HUMAN_MS, viewId)
         .run()
         .catch((e) => console.error("crawler-logger beacon update failed:", e)),
     );
@@ -291,7 +394,7 @@ async function handleBeacon(
     visitorId(env.VISITOR_SALT ?? "", ts.slice(0, 10), ip, ua)
       .then((vid) =>
         env.DB.prepare(
-          "INSERT INTO beacon_views (ts, path, country, city, region, visitor_id, view_id, source, ref_host, tag) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+          "INSERT INTO beacon_views (ts, path, country, city, region, visitor_id, view_id, source, ref_host, tag, interacted, flags, tier) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
         )
           .bind(
             ts,
@@ -304,6 +407,11 @@ async function handleBeacon(
             source,
             refHost,
             tag,
+            interacted,
+            flags,
+            // A fresh view has no time on it yet, so it starts Uncertain and is promoted
+            // to Human by the first update that carries an interaction and enough time.
+            "uncertain",
           )
           .run(),
       )
@@ -319,6 +427,13 @@ export default {
     if (url.hostname === `www.${CANONICAL_HOST}`) {
       const apex = new URL(url.pathname + url.search, `https://${CANONICAL_HOST}`);
       return Response.redirect(apex.toString(), 301);
+    }
+
+    if (url.pathname === SELF_PATH) {
+      const key = env.OWNER_KEY?.trim();
+      const given = url.searchParams.get("k") ?? "";
+      if (!key || given !== key) return new Response("Not found", { status: 404 });
+      return selfPage(url.searchParams.get("off") !== "1");
     }
 
     const ua = request.headers.get("User-Agent") ?? "";
@@ -374,10 +489,7 @@ export default {
     const selfParam = url.searchParams.get(SELF_COOKIE);
     if (selfParam === "1" || selfParam === "0") {
       response = new Response(response.body, response);
-      response.headers.append(
-        "Set-Cookie",
-        `${SELF_COOKIE}=${selfParam === "1" ? "1" : ""}; Path=/; Max-Age=${selfParam === "1" ? 31536000 : 0}; Secure; SameSite=Lax`,
-      );
+      response.headers.append("Set-Cookie", selfCookie(selfParam === "1"));
     }
 
     if (bot) return response;

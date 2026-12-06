@@ -1,4 +1,10 @@
-export type CountRow = { label: string; thisWeek: number; prevWeek: number };
+export type CountRow = {
+  label: string;
+  thisWeek: number;
+  prevWeek: number;
+  /** Views or arrivals in the Uncertain tier, shown beside the Human number. */
+  uncertain?: number;
+};
 
 export type GeoRow = {
   country: string;
@@ -6,9 +12,10 @@ export type GeoRow = {
   region: string;
   thisWeek: number;
   prevWeek: number;
+  uncertain?: number;
 };
 
-export type PathRow = { path: string; c: number; activeSeconds?: number };
+export type PathRow = { path: string; c: number; activeSeconds?: number; uncertain?: number };
 
 const PASTEL_UP = { bg: "#d4edda", text: "#1e4620" };
 const PASTEL_DOWN = { bg: "#f8d7da", text: "#721c24" };
@@ -66,12 +73,14 @@ function rankCell(n: number): string {
 }
 
 export function buildSummaryTable(rows: CountRow[]): string {
+  const showUncertain = rows.some((r) => r.uncertain !== undefined);
   const body = rows
     .map((r, i) => {
       const stripe = i % 2 === 0 ? "#fafafa" : "#ffffff";
       return `<tr style="background:${stripe};">
         ${td(`<strong>${esc(r.label)}</strong>`)}
         ${td(String(r.thisWeek), "right")}
+        ${showUncertain ? td(`<span style="color:#888;">${r.uncertain ?? 0}</span>`, "right") : ""}
         ${td(String(r.prevWeek), "right")}
         ${changeCell(r.thisWeek, r.prevWeek)}
       </tr>`;
@@ -82,6 +91,7 @@ export function buildSummaryTable(rows: CountRow[]): string {
     <thead><tr>
       ${th("Traffic")}
       ${th("This week", "right")}
+      ${showUncertain ? th("Uncertain", "right") : ""}
       ${th("Prior week", "right")}
       ${th("Change", "center")}
     </tr></thead>
@@ -139,6 +149,7 @@ export function buildGeoTable(rows: GeoRow[], countryLabel: (code: string) => st
         ${td(esc(country))}
         ${td(place)}
         ${td(String(r.thisWeek), "right")}
+        ${td(`<span style="color:#888;">${r.uncertain ?? 0}</span>`, "right")}
         ${td(String(r.prevWeek), "right")}
         ${changeCell(r.thisWeek, r.prevWeek)}
       </tr>`;
@@ -150,7 +161,8 @@ export function buildGeoTable(rows: GeoRow[], countryLabel: (code: string) => st
       ${th("#", "center")}
       ${th("Country")}
       ${th("City")}
-      ${th("This week", "right")}
+      ${th("Human", "right")}
+      ${th("Uncertain", "right")}
       ${th("Prior week", "right")}
       ${th("Change", "center")}
     </tr></thead>
@@ -171,6 +183,7 @@ export function buildPathTable(title: string, paths: PathRow[]): string {
     return "";
   }
   const showTime = paths.some((p) => p.activeSeconds !== undefined);
+  const showUncertain = paths.some((p) => p.uncertain !== undefined);
   const body = paths
     .map((r, i) => {
       const stripe = i % 2 === 0 ? "#fafafa" : "#ffffff";
@@ -178,6 +191,7 @@ export function buildPathTable(title: string, paths: PathRow[]): string {
         ${rankCell(i + 1)}
         ${td(`<code style="font-size:12px;">${esc(r.path)}</code>`)}
         ${td(String(r.c), "right")}
+        ${showUncertain ? td(`<span style="color:#888;">${r.uncertain ?? 0}</span>`, "right") : ""}
         ${showTime ? td(esc(formatDuration(r.activeSeconds ?? 0)), "right") : ""}
       </tr>`;
     })
@@ -190,6 +204,7 @@ export function buildPathTable(title: string, paths: PathRow[]): string {
         ${th("#", "center")}
         ${th("Path / network")}
         ${th("Views", "right")}
+        ${showUncertain ? th("Uncertain", "right") : ""}
         ${showTime ? th("Avg active time", "right") : ""}
       </tr></thead>
       <tbody>${body}</tbody>
@@ -218,6 +233,7 @@ export function buildHtmlReport(opts: {
   referrers: PathRow[];
   aiSummary: CountRow[];
   methodSummary: CountRow[];
+  legacy: CountRow[];
   verified: boolean;
   countryLabel: (code: string) => string;
 }): string {
@@ -232,17 +248,23 @@ export function buildHtmlReport(opts: {
     <p style="margin:0 0 16px;font-size:13px;color:#888;">UTC window: ${esc(opts.windowStart)} → ${esc(opts.windowEnd)}</p>
 
     <h2 style="font-size:16px;color:#1a1a1a;margin:0 0 8px;">People</h2>
-    <p style="margin:0 0 8px;font-size:12px;color:#888;">Counted only when a real browser rendered the page. Active time runs only while the tab is visible, focused and in use. Unique visitors are counted per day (anonymous daily hash, no cookies).</p>
+    <p style="margin:0 0 8px;font-size:12px;color:#888;">Human means the page rendered, someone scrolled, moved a pointer, tapped or typed, it held 3 seconds or more of active time, and nothing looked automated. Uncertain means the page rendered but none of that happened: mostly headless browsers and link previewers, and never counted as people. Visitors are counted per day (anonymous daily hash, no cookies).</p>
     ${buildSummaryTable(opts.summary)}
+    ${
+      opts.legacy.length
+        ? `<p style="margin:0 0 4px;font-size:12px;color:#888;">Old method, shown for comparison and dropping after the 27 December report:</p>
+    ${buildSummaryTable(opts.legacy)}`
+        : ""
+    }
 
     <h2 style="font-size:16px;color:#1a1a1a;margin:24px 0 8px;">How they found you</h2>
-    <p style="margin:0 0 8px;font-size:12px;color:#888;">The first page of each visit, so a visit that clicks through four pages counts once. Direct means no referring site: typed, bookmarked, or clicked from a desktop email or chat app.</p>
+    <p style="margin:0 0 8px;font-size:12px;color:#888;">The first page of each visit, so a visit that clicks through four pages counts once. Ranked on Human arrivals, with Uncertain beside. Direct means no referring site: typed, bookmarked, or clicked from a desktop email or chat app.</p>
     ${buildFilteredTable(opts.sources).replace(">Reason<", ">Source<")}
     ${buildPathTable("Referring sites and tagged links", opts.referrers)}
 
-    ${buildPathTable("Top pages", opts.humanPaths)}
+    ${buildPathTable("Top pages (Human)", opts.humanPaths)}
 
-    <h2 style="font-size:16px;color:#1a1a1a;margin:24px 0 8px;">Where they were</h2>
+    <h2 style="font-size:16px;color:#1a1a1a;margin:24px 0 8px;">Where they were (Human)</h2>
     <p style="margin:0 0 8px;font-size:12px;color:#888;">Country and city from Cloudflare edge (best effort). ${opts.verified ? "From verified (JavaScript) views." : "From edge-filtered views; verified views not available yet."}</p>
     ${buildGeoTable(opts.geo, opts.countryLabel)}
 

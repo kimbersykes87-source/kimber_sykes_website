@@ -21,6 +21,9 @@ function isoDate(d: Date): string {
   return d.toISOString().slice(0, 10);
 }
 
+/** Last report that still shows the old untiered counts beside the new ones. */
+const LEGACY_UNTIL = "2026-12-27";
+
 const regionNames = new Intl.DisplayNames(["en"], { type: "region" });
 
 function countryLabel(code: string): string {
@@ -78,37 +81,91 @@ async function countUniqueBeaconVisitors(env: Env, since: string, until?: string
 }
 
 /**
+ * Visitor-days by tier. A visitor-day counts as Human when ANY of its views reached the
+ * Human tier (real interaction, 3s+ of active time, no automation flag); otherwise Uncertain.
+ */
+async function tierVisitors(
+  env: Env,
+  tier: "human" | "uncertain",
+  since: string,
+  until?: string,
+): Promise<number> {
+  const range = until ? "ts >= ? AND ts < ?" : "ts >= ?";
+  const binds = until ? [since, until] : [since];
+  const humanDays = `SELECT DISTINCT substr(ts,1,10) d, visitor_id v FROM beacon_views
+     WHERE tier = 'human' AND visitor_id IS NOT NULL AND ${range}`;
+  const sql =
+    tier === "human"
+      ? `SELECT COUNT(*) as c FROM (${humanDays})`
+      : `SELECT COUNT(*) as c FROM (
+           SELECT DISTINCT substr(ts,1,10) d, visitor_id v FROM beacon_views
+           WHERE visitor_id IS NOT NULL AND ${range}
+           EXCEPT ${humanDays})`;
+  const row = await env.DB.prepare(sql)
+    .bind(...(tier === "human" ? binds : [...binds, ...binds]))
+    .first<{ c: number }>();
+  return Number(row?.c ?? 0);
+}
+
+/** Page views by tier. */
+async function tierViews(
+  env: Env,
+  tier: "human" | "uncertain",
+  since: string,
+  until?: string,
+): Promise<number> {
+  const range = until ? "ts >= ? AND ts < ?" : "ts >= ?";
+  const binds = until ? [since, until] : [since];
+  const test = tier === "human" ? "tier = 'human'" : "COALESCE(tier,'uncertain') <> 'human'";
+  const row = await env.DB.prepare(
+    `SELECT COUNT(*) as c FROM beacon_views WHERE ${test} AND ${range}`,
+  )
+    .bind(...binds)
+    .first<{ c: number }>();
+  return Number(row?.c ?? 0);
+}
+
+/**
  * Where visits came from. Counts the FIRST page of each visit (first view by a visitor
  * on a day), so a visit that then clicks through four pages still counts as one arrival.
+ * Ranked on Human arrivals, with the Uncertain count for the same source beside it.
  */
 async function sourcesWithWoW(env: Env, weekAgo: string, twoWeeksAgo: string): Promise<CountRow[]> {
-  const firstViews = (since: string, until?: string) => {
-    const range = until ? "ts >= ? AND ts < ?" : "ts >= ?";
-    return `SELECT source FROM beacon_views WHERE source IS NOT NULL AND source <> 'Internal' AND id IN
+  const firstViews = (range: string) =>
+    `SELECT source, COALESCE(tier,'uncertain') AS tier FROM beacon_views
+     WHERE source IS NOT NULL AND source <> 'Internal' AND id IN
       (SELECT MIN(id) FROM beacon_views WHERE ${range} GROUP BY substr(ts,1,10), visitor_id)`;
-  };
-  const thisRows = await env.DB.prepare(
-    `SELECT source, COUNT(*) as c FROM (${firstViews(weekAgo)}) GROUP BY source`,
-  )
-    .bind(weekAgo)
-    .all<{ source: string; c: number }>();
-  const prevRows = await env.DB.prepare(
-    `SELECT source, COUNT(*) as c FROM (${firstViews(twoWeeksAgo, weekAgo)}) GROUP BY source`,
-  )
-    .bind(twoWeeksAgo, weekAgo)
-    .all<{ source: string; c: number }>();
+  const query = async (range: string, binds: string[]) =>
+    (
+      await env.DB.prepare(
+        `SELECT source,
+                SUM(CASE WHEN tier = 'human' THEN 1 ELSE 0 END) as h,
+                SUM(CASE WHEN tier <> 'human' THEN 1 ELSE 0 END) as u
+         FROM (${firstViews(range)}) GROUP BY source`,
+      )
+        .bind(...binds)
+        .all<{ source: string; h: number; u: number }>()
+    ).results ?? [];
 
-  const prevMap = new Map((prevRows.results ?? []).map((r) => [r.source, Number(r.c)]));
+  const thisRows = await query("ts >= ?", [weekAgo]);
+  const prevRows = await query("ts >= ? AND ts < ?", [twoWeeksAgo, weekAgo]);
+
+  const prevMap = new Map(prevRows.map((r) => [r.source, Number(r.h)]));
   const names = new Set<string>();
-  for (const r of thisRows.results ?? []) names.add(r.source);
-  for (const r of prevRows.results ?? []) names.add(r.source);
+  for (const r of thisRows) names.add(r.source);
+  for (const r of prevRows) names.add(r.source);
   return [...names]
-    .map((source) => ({
-      label: source,
-      thisWeek: Number((thisRows.results ?? []).find((r) => r.source === source)?.c ?? 0),
-      prevWeek: prevMap.get(source) ?? 0,
-    }))
-    .sort((a, b) => b.thisWeek - a.thisWeek);
+    .map((source) => {
+      const row = thisRows.find((r) => r.source === source);
+      return {
+        label: source,
+        thisWeek: Number(row?.h ?? 0),
+        prevWeek: prevMap.get(source) ?? 0,
+        uncertain: Number(row?.u ?? 0),
+      };
+    })
+    .filter((r) => r.thisWeek > 0 || r.prevWeek > 0 || r.uncertain > 0)
+    .sort((a, b) => b.thisWeek - a.thisWeek || b.uncertain - a.uncertain);
 }
 
 /** The actual sites and tags behind those arrivals. */
@@ -126,9 +183,11 @@ async function topReferrers(env: Env, since: string): Promise<PathRow[]> {
 
 /** Median and average active (engaged) seconds per verified page view. */
 async function activeTime(env: Env, since: string, until?: string): Promise<{ median: number; avg: number }> {
+  // Human tier only: an Uncertain view is usually a render with no one behind it, and
+  // including those drags the median down to a couple of seconds.
   const where = until
-    ? "active_ms IS NOT NULL AND active_ms > 0 AND ts >= ? AND ts < ?"
-    : "active_ms IS NOT NULL AND active_ms > 0 AND ts >= ?";
+    ? "tier = 'human' AND active_ms IS NOT NULL AND active_ms > 0 AND ts >= ? AND ts < ?"
+    : "tier = 'human' AND active_ms IS NOT NULL AND active_ms > 0 AND ts >= ?";
   const binds = until ? [since, until] : [since];
   const agg = await env.DB.prepare(
     `SELECT COUNT(*) as n, AVG(active_ms) as a FROM beacon_views WHERE ${where}`,
@@ -242,19 +301,26 @@ async function geoWithWoW(
   twoWeeksAgo: string,
   table: "human_visits" | "beacon_views" = "human_visits",
 ): Promise<GeoRow[]> {
+  const tiered = table === "beacon_views";
+  // Ranked on Human views; Uncertain views for the same place are shown beside, never counted in.
+  const cols = tiered
+    ? `SUM(CASE WHEN COALESCE(tier,'uncertain') = 'human' THEN 1 ELSE 0 END) as c,
+       SUM(CASE WHEN COALESCE(tier,'uncertain') <> 'human' THEN 1 ELSE 0 END) as u`
+    : "COUNT(*) as c, 0 as u";
+
   const thisGeo = await env.DB.prepare(
-    `SELECT country, city, region, COUNT(*) as c FROM ${table}
+    `SELECT country, city, region, ${cols} FROM ${table}
      WHERE ts >= ? GROUP BY country, city, region`,
   )
     .bind(weekAgo)
-    .all<{ country: string; city: string; region: string; c: number }>();
+    .all<{ country: string; city: string; region: string; c: number; u: number }>();
 
   const prevGeo = await env.DB.prepare(
-    `SELECT country, city, region, COUNT(*) as c FROM ${table}
+    `SELECT country, city, region, ${cols} FROM ${table}
      WHERE ts >= ? AND ts < ? GROUP BY country, city, region`,
   )
     .bind(twoWeeksAgo, weekAgo)
-    .all<{ country: string; city: string; region: string; c: number }>();
+    .all<{ country: string; city: string; region: string; c: number; u: number }>();
 
   const key = (r: { country: string; city: string; region: string }) =>
     `${r.country}|${r.city}|${r.region}`;
@@ -273,9 +339,11 @@ async function geoWithWoW(
         region: region ?? "",
         thisWeek: Number(thisRow?.c ?? 0),
         prevWeek: prevMap.get(k) ?? 0,
+        uncertain: Number(thisRow?.u ?? 0),
       };
     })
-    .sort((a, b) => b.thisWeek - a.thisWeek)
+    .filter((r) => r.thisWeek > 0 || r.uncertain > 0 || r.prevWeek > 0)
+    .sort((a, b) => b.thisWeek - a.thisWeek || b.uncertain - a.uncertain)
     .slice(0, 25);
 }
 
@@ -285,17 +353,23 @@ async function topPaths(
   since: string,
   limit: number,
 ): Promise<PathRow[]> {
-  const withTime = table === "beacon_views";
+  const tiered = table === "beacon_views";
   const rows = await env.DB.prepare(
-    withTime
-      ? `SELECT path, COUNT(*) as c, AVG(active_ms) as ms FROM ${table} WHERE ts >= ? GROUP BY path ORDER BY c DESC LIMIT ?`
-      : `SELECT path, COUNT(*) as c, NULL as ms FROM ${table} WHERE ts >= ? GROUP BY path ORDER BY c DESC LIMIT ?`,
+    tiered
+      ? `SELECT path,
+                SUM(CASE WHEN COALESCE(tier,'uncertain') = 'human' THEN 1 ELSE 0 END) as c,
+                SUM(CASE WHEN COALESCE(tier,'uncertain') <> 'human' THEN 1 ELSE 0 END) as u,
+                AVG(CASE WHEN COALESCE(tier,'uncertain') = 'human' THEN active_ms END) as ms
+         FROM ${table} WHERE ts >= ? GROUP BY path ORDER BY c DESC, u DESC LIMIT ?`
+      : `SELECT path, COUNT(*) as c, 0 as u, NULL as ms
+         FROM ${table} WHERE ts >= ? GROUP BY path ORDER BY c DESC LIMIT ?`,
   )
     .bind(since, limit)
-    .all<{ path: string; c: number; ms: number | null }>();
+    .all<{ path: string; c: number; u: number; ms: number | null }>();
   return (rows.results ?? []).map((r) => ({
     path: r.path,
     c: Number(r.c),
+    uncertain: tiered ? Number(r.u) : undefined,
     activeSeconds: r.ms == null ? undefined : Math.round(Number(r.ms) / 1000),
   }));
 }
@@ -310,6 +384,7 @@ function buildPlainText(opts: {
   networks: PathRow[];
   sources: CountRow[];
   referrers: PathRow[];
+  legacy: CountRow[];
 }): string {
   const lines: string[] = [
     `kimbersykes.com: Weekly Traffic Report ${opts.windowEnd.slice(0, 10)}`,
@@ -320,21 +395,24 @@ function buildPlainText(opts: {
       const ch = pctChange(r.thisWeek, r.prevWeek);
       return `  ${r.label}: ${r.thisWeek} (was ${r.prevWeek}, ${ch.label})`;
     }),
+    ...(opts.legacy.length
+      ? ["", "Old method (for comparison, dropping soon):", ...opts.legacy.map((r) => `  ${r.label}: ${r.thisWeek} (was ${r.prevWeek})`)]
+      : []),
     "",
-    "How they found the site (first page of each visit):",
+    "How they found the site (Human arrivals, Uncertain beside):",
     ...opts.sources.map((r) => {
       const ch = pctChange(r.thisWeek, r.prevWeek);
-      return `  ${r.label}: ${r.thisWeek} (was ${r.prevWeek}, ${ch.label})`;
+      return `  ${r.label}: ${r.thisWeek} (was ${r.prevWeek}, ${ch.label}); uncertain ${r.uncertain ?? 0}`;
     }),
     "",
     "Referrers and tagged links:",
     ...opts.referrers.map((r, i) => `  ${i + 1}. ${r.path}: ${r.c}`),
     "",
-    "Human locations:",
+    "Human locations (Uncertain beside):",
     ...opts.geo.map((g, i) => {
       const ch = pctChange(g.thisWeek, g.prevWeek);
       const place = [g.city, g.region].filter(Boolean).join(", ") || "—";
-      return `  ${i + 1}. ${countryLabel(g.country)} (${place}): ${g.thisWeek} (${ch.label})`;
+      return `  ${i + 1}. ${countryLabel(g.country)} (${place}): ${g.thisWeek} (${ch.label}); uncertain ${g.uncertain ?? 0}`;
     }),
     "",
     "AI crawlers (ranked):",
@@ -380,12 +458,33 @@ async function buildReport(env: Env): Promise<{ html: string; text: string }> {
   const timeThis = await activeTime(env, since);
   const timePrev = await activeTime(env, sincePrev, untilPrev);
 
+  const humanVisThis = await tierVisitors(env, "human", since);
+  const humanVisPrev = await tierVisitors(env, "human", sincePrev, untilPrev);
+  const uncVisThis = await tierVisitors(env, "uncertain", since);
+  const uncVisPrev = await tierVisitors(env, "uncertain", sincePrev, untilPrev);
+  const humanViewsThis = await tierViews(env, "human", since);
+  const humanViewsPrev = await tierViews(env, "human", sincePrev, untilPrev);
+  const uncViewsThis = await tierViews(env, "uncertain", since);
+  const uncViewsPrev = await tierViews(env, "uncertain", sincePrev, untilPrev);
+
   const summary: CountRow[] = [
-    { label: "Unique human visitors (daily)", thisWeek: uniqueThis, prevWeek: uniquePrev },
-    { label: "Human page views", thisWeek: beaconThis, prevWeek: beaconPrev },
+    { label: "Human visitors (daily)", thisWeek: humanVisThis, prevWeek: humanVisPrev },
+    { label: "Uncertain visitors (daily)", thisWeek: uncVisThis, prevWeek: uncVisPrev },
+    { label: "Human page views", thisWeek: humanViewsThis, prevWeek: humanViewsPrev },
+    { label: "Uncertain page views", thisWeek: uncViewsThis, prevWeek: uncViewsPrev },
     { label: "Median active time per page (seconds)", thisWeek: timeThis.median, prevWeek: timePrev.median },
     { label: "Average active time per page (seconds)", thisWeek: timeThis.avg, prevWeek: timePrev.avg },
   ];
+
+  // Old method, kept beside the new one so two reports can be compared, then deleted.
+  // Remove this block and LEGACY_UNTIL after the report dated 2026-12-27.
+  const legacy: CountRow[] =
+    isoDate(now) <= LEGACY_UNTIL
+      ? [
+          { label: "Unique human visitors (daily, old method)", thisWeek: uniqueThis, prevWeek: uniquePrev },
+          { label: "All beacon page views (old method)", thisWeek: beaconThis, prevWeek: beaconPrev },
+        ]
+      : [];
 
   const aiSummary: CountRow[] = [
     { label: "AI crawler requests", thisWeek: aiThis, prevWeek: aiPrev },
@@ -423,6 +522,7 @@ async function buildReport(env: Env): Promise<{ html: string; text: string }> {
     referrers,
     aiSummary,
     methodSummary,
+    legacy,
     verified,
     countryLabel,
   };
